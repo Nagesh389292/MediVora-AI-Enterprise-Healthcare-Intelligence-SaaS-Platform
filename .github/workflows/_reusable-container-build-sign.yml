@@ -1,0 +1,119 @@
+name: Reusable Container Build, Scan, SBOM & Sign
+
+on:
+  workflow_call:
+    inputs:
+      image_name:
+        type: string
+        required: true
+      dockerfile:
+        type: string
+        required: true
+      registry_prefix:
+        type: string
+        default: ghcr.io/medivora-ai
+      image_tag:
+        type: string
+        default: ci-verify
+      push:
+        type: boolean
+        default: false
+      sign:
+        type: boolean
+        default: false
+    outputs:
+      image_ref:
+        value: ${{ jobs.build-scan-sign.outputs.image_ref }}
+      digest:
+        value: ${{ jobs.build-scan-sign.outputs.digest }}
+
+jobs:
+  build-scan-sign:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+      attestations: write
+    outputs:
+      image_ref: ${{ steps.meta.outputs.tags }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+      - name: Log in to GHCR (when pushing)
+        if: ${{ inputs.push }}
+        uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute immutable image metadata
+        id: meta
+        uses: docker/metadata-action@902fa8ec7d6ecbf8d84d538b9b233a880e428804 # v5.7.0
+        with:
+          images: ${{ inputs.registry_prefix }}/medivora-${{ inputs.image_name }}
+          tags: |
+            type=raw,value=${{ inputs.image_tag }}
+            type=sha,prefix=sha-
+
+      - name: Build container image
+        id: build
+        uses: docker/build-push-action@471d1dc4e07e5cdedd4c2171150001c434f0b7a4 # v6.15.0
+        with:
+          context: .
+          dockerfile: ${{ inputs.dockerfile }}
+          push: ${{ inputs.push }}
+          load: ${{ !inputs.push }}
+          tags: ${{ inputs.registry_prefix }}/medivora-${{ inputs.image_name }}:${{ inputs.image_tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Scan container image with Trivy (CRITICAL gate)
+        uses: aquasecurity/trivy-action@dc5a429b52fcf669ce959baa2c2dd26090d2a6c4 # v0.32.0
+        with:
+          image-ref: ${{ inputs.registry_prefix }}/medivora-${{ inputs.image_name }}:${{ inputs.image_tag }}
+          format: json
+          output: trivy-${{ inputs.image_name }}.json
+          severity: CRITICAL
+          exit-code: "1"
+
+      - name: Generate CycloneDX SBOM
+        uses: aquasecurity/trivy-action@dc5a429b52fcf669ce959baa2c2dd26090d2a6c4 # v0.32.0
+        with:
+          image-ref: ${{ inputs.registry_prefix }}/medivora-${{ inputs.image_name }}:${{ inputs.image_tag }}
+          format: cyclonedx
+          output: sbom-${{ inputs.image_name }}.cdx.json
+
+      - name: Install Cosign (for keyless OIDC signing)
+        if: ${{ inputs.push && inputs.sign }}
+        uses: sigstore/cosign-installer@d7d6bc7722e3daa8354c50bcb52f4837da5e9b6a # v3.8.1
+
+      - name: Sign immutable image digest with Cosign keyless OIDC
+        if: ${{ inputs.push && inputs.sign }}
+        env:
+          COSIGN_EXPERIMENTAL: "1"
+        run: |
+          cosign sign --yes "${{ inputs.registry_prefix }}/medivora-${{ inputs.image_name }}@${{ steps.build.outputs.digest }}"
+
+      - name: Attest SLSA build provenance
+        if: ${{ inputs.push && inputs.sign }}
+        uses: actions/attest-build-provenance@520d128f165991a6c774bcb264f323e3d70747f4 # v2.2.0
+        with:
+          subject-name: ${{ inputs.registry_prefix }}/medivora-${{ inputs.image_name }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - name: Upload image scan & SBOM artifacts
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: image-evidence-${{ inputs.image_name }}
+          retention-days: 30
+          path: |
+            trivy-${{ inputs.image_name }}.json
+            sbom-${{ inputs.image_name }}.cdx.json

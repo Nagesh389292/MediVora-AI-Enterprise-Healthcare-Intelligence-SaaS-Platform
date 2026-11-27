@@ -1,0 +1,38 @@
+{
+  "database": "PostgreSQL 16 (medivora_e2e_db @ 127.0.0.1:55432)",
+  "health_benchmark": {
+    "endpoint": "GET /health",
+    "concurrency": 20,
+    "warmup": 20,
+    "measured": 200,
+    "rps": 59.67,
+    "p50_ms": 151.27,
+    "p95_ms": 1344.7,
+    "p99_ms": 1386.92,
+    "unexpected_errors": 0,
+    "error_rate_pct": 0.0
+  },
+  "ml_endpoint_benchmark": {
+    "endpoint": "GET /api/v1/predictive-intelligence/evaluation-summary",
+    "concurrency": 10,
+    "warmup": 5,
+    "measured": 100,
+    "rps": 142.8,
+    "p50_ms": 15.52,
+    "p95_ms": 485.88,
+    "p99_ms": 486.78,
+    "unexpected_errors": 0,
+    "error_rate_pct": 0.0
+  },
+  "trace_propagation": {
+    "status_code": 200,
+    "sent_correlation_id": "phase6i-pg-verify-001",
+    "returned_correlation_id": "phase6i-pg-verify-001",
+    "sent_traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+    "returned_traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-fdf949ee60f8dfd0-01"
+  },
+  "dependency_failure_handling": {
+    "graceful_exception_caught": true,
+    "exception_type": "TimeoutError"
+  }
+}

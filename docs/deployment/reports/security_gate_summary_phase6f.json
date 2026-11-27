@@ -1,0 +1,133 @@
+{
+  "generated_at": "2026-11-26T18:26:36.799858+00:00",
+  "overall_passed": false,
+  "gates": [
+    {
+      "gate": "github_workflows_validation",
+      "exit_code": 0,
+      "passed": true,
+      "output": "{\n  \"workflows_checked\": 8,\n  \"valid\": true,\n  \"errors\": [],\n  \"details\": [\n    {\n      \"file\": \"_reusable-backend-qa.yml\",\n      \"is_reusable\": true,\n      \"job_count\": 1,\n      \"uses_count\": 2,\n      \"unpinned_actions\": [],\n      \"valid\": true\n    },\n    {\n      \"file\": \"_reusable-container-build-sign.yml\",\n      \"is_reusable\": true,\n      \"job_count\": 1,\n      \"uses_count\": 10,\n      \"unpinned_actions\": [],\n      \"valid\": true\n    },\n    {\n      \"file\": \"_reusable-frontend-qa.yml\",\n      \"is_reusable\": true,\n      \"job_count\": 1,\n      \"uses_count\": 2,\n      \"unpinned_actions\": [],\n      \"valid\": true\n    },\n    {\n      \"file\": \"_reusable-security-scan.yml\",\n      \"is_reusable\": true,\n      \"job_count\": 1,\n      \"uses_count\": 5,\n      \"unpinned_actions\": [],\n      \"valid\": true\n    },\n    {\n      \"file\": \"deploy-cd.yml\",\n      \"is_reusable\": false,\n      \"job_count\": 4,\n      \"uses_count\": 4,\n      \"unpinned_actions\": [],\n      \"valid\": true\n    },\n    {\n      \"file\": \"main-integration.yml\",\n      \"is_reusable\": false,\n      \"job_count\": 4,\n      \"uses_count\": 4,\n      \"unpinned_actions\": [],\n      \"valid\": true\n    },\n    {\n      \"file\": \"pr-fast-checks.yml\",\n      \"is_reusable\": false,\n      \"job_count\": 4,\n      \"uses_count\": 5,\n      \"unpinned_actions\": [],\n      \"valid\": true\n    },\n    {\n      \"file\": \"release-candidate.yml\",\n      \"is_reusable\": false,\n      \"job_count\": 5,\n      \"uses_count\": 7,\n      \"unpinned_actions\": [],\n      \"valid\": true\n    }\n  ]\n}"
+    },
+    {
+      "gate": "ruff_check",
+      "exit_code": 1,
+      "passed": false,
+      "output": "F401 [*] `datetime.datetime` imported but unused\n --> backend\\app\\api\\v1\\appointments.py:3:22\n  |\n1 | import uuid\n2 | from typing import List, Optional\n3 | from datetime import datetime, timezone\n  |                      ^^^^^^^^\n4 | from fastapi import APIRouter, Depends, HTTPException, status, Query\n5 | from sqlalchemy.ext.asyncio import AsyncSession\n  |\nhelp: Remove unused import\n  |\n2 | from typing import List, Optional\n  - from datetime import datetime, timezone\n3 | from fastapi import APIRouter, Depends, HTTPException, status, Query\n  |\n\nF401 [*] `datetime.timezone` imported but unused\n --> backend\\app\\api\\v1\\appointments.py:3:32\n  |\n1 | import uuid\n2 | from typing import List, Optional\n3 | from datetime import datetime, timezone\n  |                                ^^^^^^^^\n4 | from fastapi import APIRouter, Depends, HTTPException, status, Query\n5 | from sqlalchemy.ext.asyncio import AsyncSession\n  |\nhelp: Remove unused import\n  |\n2 | from typing import List, Optional\n  - from dat"
+    },
+    {
+      "gate": "bandit_sast",
+      "exit_code": 1,
+      "high_medium_findings": 1,
+      "report": "docs\\deployment\\reports\\bandit_phase6f.json",
+      "passed": false
+    },
+    {
+      "gate": "gitleaks_secrets",
+      "exit_code": 0,
+      "leaks_found": 0,
+      "report": "docs\\deployment\\reports\\gitleaks_phase6f.json",
+      "passed": true
+    },
+    {
+      "gate": "npm_audit",
+      "exit_code": 0,
+      "total_vulnerabilities": 0,
+      "report": "docs\\deployment\\reports\\npm_audit_phase6f.json",
+      "passed": true
+    },
+    {
+      "gate": "pip_audit",
+      "exit_code": 0,
+      "dependencies_checked": 127,
+      "vulnerabilities": 0,
+      "report": "docs\\deployment\\reports\\pip_audit_phase6f.json",
+      "passed": true
+    },
+    {
+      "gate": "trivy_iac",
+      "exit_code": 0,
+      "severity_counts": {
+        "LOW": 10,
+        "HIGH": 6
+      },
+      "total_misconfigurations": 16,
+      "report": "docs\\deployment\\reports\\trivy_iac_phase6f.json",
+      "passed": true
+    },
+    {
+      "gate": "trivy_image_backend",
+      "image": "medivora-ai-prod-backend:latest",
+      "os": {
+        "Family": "debian",
+        "Name": "13.8"
+      },
+      "severity_counts": {
+        "LOW": 97,
+        "HIGH": 53,
+        "MEDIUM": 95,
+        "UNKNOWN": 13
+      },
+      "sbom_components": 227,
+      "scan_report": "docs\\deployment\\reports\\trivy_backend_phase6f.json",
+      "sbom_report": "docs\\deployment\\reports\\sbom_backend_phase6f.cdx.json",
+      "passed": true
+    },
+    {
+      "gate": "trivy_image_worker",
+      "image": "medivora-ai-prod-worker:latest",
+      "os": {
+        "Family": "debian",
+        "Name": "13.8"
+      },
+      "severity_counts": {
+        "LOW": 97,
+        "HIGH": 53,
+        "MEDIUM": 95,
+        "UNKNOWN": 13
+      },
+      "sbom_components": 227,
+      "scan_report": "docs\\deployment\\reports\\trivy_worker_phase6f.json",
+      "sbom_report": "docs\\deployment\\reports\\sbom_worker_phase6f.cdx.json",
+      "passed": true
+    },
+    {
+      "gate": "trivy_image_frontend",
+      "image": "medivora-ai-prod-frontend:latest",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.23.4"
+      },
+      "severity_counts": {},
+      "sbom_components": 71,
+      "scan_report": "docs\\deployment\\reports\\trivy_frontend_phase6f.json",
+      "sbom_report": "docs\\deployment\\reports\\sbom_frontend_phase6f.cdx.json",
+      "passed": true
+    },
+    {
+      "gate": "cosign_ephemeral_blob_attestation",
+      "cosign_image": "ghcr.io/sigstore/cosign/cosign:v2.4.1",
+      "manifest_sha256": "ee8214f897ed6a1f09c4c58080b45fc7571c95b6628edc08ce5dd39e0915947f",
+      "images": {
+        "backend": {
+          "image": "medivora-ai-prod-backend:latest",
+          "inspect": "sha256:6c48024eee0c26a674c7cadae72a16c7cd27bc39e697a2c67c5c0d3812733847|[\"medivora-ai-prod-backend@sha256:6c48024eee0c26a674c7cadae72a16c7cd27bc39e697a2c67c5c0d3812733847\"]"
+        },
+        "worker": {
+          "image": "medivora-ai-prod-worker:latest",
+          "inspect": "sha256:9b2ad6d0ef92aebc4bd2d6b33c7f9c8f3648ddf149d1079f2ad9df8b5cf148d6|[\"medivora-ai-prod-worker@sha256:9b2ad6d0ef92aebc4bd2d6b33c7f9c8f3648ddf149d1079f2ad9df8b5cf148d6\"]"
+        },
+        "frontend": {
+          "image": "medivora-ai-prod-frontend:latest",
+          "inspect": "sha256:ca981dc3a56b6c051356b55560478fa13ae419b13459f5f3360c602b416f6318|[\"medivora-ai-prod-frontend@sha256:ca981dc3a56b6c051356b55560478fa13ae419b13459f5f3360c602b416f6318\"]"
+        }
+      },
+      "keygen_exit": 0,
+      "sign_exit": 0,
+      "verify_exit": 0,
+      "verify_output": "Verified OK",
+      "signature_prefix": "MEQCIGelnXk5EY2Pq4gsZkXLjrV4JhDB5skcDfqixBHdSCyx",
+      "private_key_retained_in_repo": false,
+      "passed": true
+    }
+  ]
+}

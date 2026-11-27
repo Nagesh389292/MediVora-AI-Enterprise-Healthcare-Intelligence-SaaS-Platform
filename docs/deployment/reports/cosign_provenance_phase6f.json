@@ -1,0 +1,26 @@
+{
+  "gate": "cosign_ephemeral_blob_attestation",
+  "cosign_image": "ghcr.io/sigstore/cosign/cosign:v2.4.1",
+  "manifest_sha256": "ee8214f897ed6a1f09c4c58080b45fc7571c95b6628edc08ce5dd39e0915947f",
+  "images": {
+    "backend": {
+      "image": "medivora-ai-prod-backend:latest",
+      "inspect": "sha256:6c48024eee0c26a674c7cadae72a16c7cd27bc39e697a2c67c5c0d3812733847|[\"medivora-ai-prod-backend@sha256:6c48024eee0c26a674c7cadae72a16c7cd27bc39e697a2c67c5c0d3812733847\"]"
+    },
+    "worker": {
+      "image": "medivora-ai-prod-worker:latest",
+      "inspect": "sha256:9b2ad6d0ef92aebc4bd2d6b33c7f9c8f3648ddf149d1079f2ad9df8b5cf148d6|[\"medivora-ai-prod-worker@sha256:9b2ad6d0ef92aebc4bd2d6b33c7f9c8f3648ddf149d1079f2ad9df8b5cf148d6\"]"
+    },
+    "frontend": {
+      "image": "medivora-ai-prod-frontend:latest",
+      "inspect": "sha256:ca981dc3a56b6c051356b55560478fa13ae419b13459f5f3360c602b416f6318|[\"medivora-ai-prod-frontend@sha256:ca981dc3a56b6c051356b55560478fa13ae419b13459f5f3360c602b416f6318\"]"
+    }
+  },
+  "keygen_exit": 0,
+  "sign_exit": 0,
+  "verify_exit": 0,
+  "verify_output": "Verified OK",
+  "signature_prefix": "MEQCIGelnXk5EY2Pq4gsZkXLjrV4JhDB5skcDfqixBHdSCyx",
+  "private_key_retained_in_repo": false,
+  "passed": true
+}

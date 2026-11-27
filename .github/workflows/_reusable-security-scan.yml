@@ -1,0 +1,65 @@
+name: Reusable Security Scan
+
+on:
+  workflow_call:
+    inputs:
+      scan_scope:
+        type: string
+        default: fast
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Trivy IaC & filesystem scan
+        uses: aquasecurity/trivy-action@dc5a429b52fcf669ce959baa2c2dd26090d2a6c4 # v0.32.0
+        with:
+          scan-type: config
+          scan-ref: infrastructure/terraform
+          severity: CRITICAL
+          exit-code: "1"
+
+      - name: Set up Python & Node for full security gates
+        if: ${{ inputs.scan_scope == 'full' }}
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+        with:
+          python-version: "3.13"
+
+      - name: Run Bandit, pip-audit, and Semgrep (full scope)
+        if: ${{ inputs.scan_scope == 'full' }}
+        run: |
+          python -m pip install --upgrade pip
+          pip install bandit pip-audit semgrep
+          bandit -r backend/app ml -ll -f json -o bandit_ci_report.json
+          pip-audit -r backend/requirements.txt --format json --output pip_audit_ci.json
+          semgrep --config p/python --config p/typescript --config p/security-audit --json --output semgrep_ci.json backend/app frontend/src
+
+      - name: Run npm audit (full scope)
+        if: ${{ inputs.scan_scope == 'full' }}
+        working-directory: frontend
+        run: npm audit --audit-level=high --json > ../npm_audit_ci.json
+
+      - name: Upload security evidence artifacts
+        if: ${{ inputs.scan_scope == 'full' && always() }}
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: security-scan-reports
+          retention-days: 30
+          path: |
+            bandit_ci_report.json
+            pip_audit_ci.json
+            semgrep_ci.json
+            npm_audit_ci.json

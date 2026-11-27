@@ -1,0 +1,84 @@
+name: Reusable Backend QA
+
+on:
+  workflow_call:
+    inputs:
+      run_full_suite:
+        type: boolean
+        default: false
+      coverage_threshold:
+        type: number
+        default: 85
+
+jobs:
+  backend-qa:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+        env:
+          POSTGRES_USER: medivora_ci
+          POSTGRES_PASSWORD: ci_ephemeral_pg_password
+          POSTGRES_DB: medivora_ci
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd="pg_isready -U medivora_ci -d medivora_ci"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+      redis:
+        image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend and QA dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install ruff mypy pytest pytest-asyncio pytest-cov httpx
+
+      - name: Run Ruff lint checks
+        run: ruff check backend/app ml tests tests_phase5 tests_phase6c
+
+      - name: Run Mypy static type check
+        env:
+          MYPYPATH: backend:.
+        run: mypy --config-file pyproject.toml --explicit-package-bases backend/app
+
+      - name: Run fast backend checks (PR mode)
+        if: ${{ !inputs.run_full_suite }}
+        env:
+          PYTHONPATH: backend:.
+          ENVIRONMENT: development
+        run: pytest tests/test_security_gates.py tests_phase5/ -q
+
+      - name: Run full PostgreSQL migration & regression suite (Main/Release mode)
+        if: ${{ inputs.run_full_suite }}
+        env:
+          PYTHONPATH: backend:.
+          ENVIRONMENT: development
+          DATABASE_URL: postgresql+asyncpg://medivora_ci:ci_ephemeral_pg_password@127.0.0.1:5433/medivora_ci
+          MIGRATION_DATABASE_URL: postgresql+asyncpg://medivora_ci:ci_ephemeral_pg_password@127.0.0.1:5433/medivora_ci
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: "6379"
+        run: |
+          alembic -c backend/alembic.ini upgrade head
+          pytest tests tests_phase4a1 tests_phase5 tests_phase6c --cov=backend/app --cov-report=term-missing --cov-fail-under=${{ inputs.coverage_threshold }} -q

@@ -1,0 +1,72 @@
+{
+  "hardware": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.5",
+    "cpu_count_logical": 20,
+    "ram_total_gb": 15.71
+  },
+  "workloads": {
+    "A_health_check": {
+      "total_requests": 300,
+      "successful_requests": 300,
+      "unexpected_errors": 0,
+      "error_rate_pct": 0.0,
+      "duration_s": 1.394,
+      "rps": 215.15,
+      "p50_ms": 81.46,
+      "p95_ms": 168.58,
+      "p99_ms": 187.11,
+      "min_ms": 41.62,
+      "max_ms": 209.05
+    },
+    "B_api_metrics": {
+      "total_requests": 200,
+      "successful_requests": 0,
+      "unexpected_errors": 200,
+      "error_rate_pct": 100.0,
+      "duration_s": 0.767,
+      "rps": 260.83,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "p99_ms": 0.0,
+      "min_ms": 0.0,
+      "max_ms": 0.0
+    },
+    "C_ml_inference": {
+      "total_requests": 100,
+      "successful_requests": 100,
+      "unexpected_errors": 0,
+      "error_rate_pct": 0.0,
+      "duration_s": 0.168,
+      "rps": 595.7,
+      "p50_ms": 12.15,
+      "p95_ms": 14.05,
+      "p99_ms": 14.19,
+      "min_ms": 7.49,
+      "max_ms": 14.28
+    },
+    "D_queue_backlog_recovery": {
+      "queue_depth": 200,
+      "workers": 10,
+      "processed": 200,
+      "remaining": 0,
+      "drain_time_s": 0.313,
+      "throughput_events_per_s": 638.55
+    },
+    "E_rpo_rto_drill": {
+      "dataset_rows": 1000,
+      "restored_rows": 1000,
+      "rpo_seconds": 0.0,
+      "backup_time_ms": 3.86,
+      "rto_ms": 3.99,
+      "rto_seconds": 0.004,
+      "integrity_verified": true
+    }
+  },
+  "resources": {
+    "process_cpu_pct": 0.0,
+    "rss_memory_before_mb": 317.21,
+    "rss_memory_after_mb": 329.46,
+    "db_pool_status": "Pool size: 5  Connections in pool: 5 Current Overflow: 0 Current Checked out connections: 0"
+  }
+}

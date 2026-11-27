@@ -1,0 +1,63 @@
+/* MediVora AI Light & Dark Themes (UI Phase 2) */
+:root,
+[data-theme='light'] {
+  --color-brand-navy: #0F172A;
+  --color-brand-teal: #0D9488;
+  --color-brand-teal-hover: #0F766E;
+  --color-brand-blue: #2563EB;
+
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --bg-elevated: #FFFFFF;
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  --status-success: #15803D;
+  --status-success-bg: #F0FDF4;
+  --status-warning: #B45309;
+  --status-warning-bg: #FFFBEB;
+  --status-critical: #DC2626;
+  --status-critical-bg: #FEF2F2;
+  --status-info: #2563EB;
+  --status-info-bg: #EFF6FF;
+
+  --shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-popover: 0 8px 24px -4px rgba(15, 23, 42, 0.10);
+}
+
+[data-theme='dark'] {
+  --color-brand-navy: #F8FAFC;
+  --color-brand-teal: #14B8A6;
+  --color-brand-teal-hover: #2DD4BF;
+  --color-brand-blue: #3B82F6;
+
+  --bg-canvas: #0B1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1E293B;
+  --bg-elevated: #1E293B;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+
+  --border-subtle: #1E293B;
+  --border-strong: #334155;
+
+  --status-success: #22C55E;
+  --status-success-bg: rgba(21, 128, 61, 0.16);
+  --status-warning: #F59E0B;
+  --status-warning-bg: rgba(180, 83, 9, 0.16);
+  --status-critical: #F87171;
+  --status-critical-bg: rgba(220, 38, 38, 0.16);
+  --status-info: #60A5FA;
+  --status-info-bg: rgba(37, 99, 235, 0.16);
+
+  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+  --shadow-popover: 0 10px 28px -4px rgba(0, 0, 0, 0.55);
+}

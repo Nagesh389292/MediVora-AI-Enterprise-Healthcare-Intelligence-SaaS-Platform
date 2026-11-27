@@ -1,0 +1,63 @@
+[project]
+name = "medivora-ai"
+version = "1.6.0"
+requires-python = ">=3.11"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+src = ["backend", "ml", "tests", "tests_phase5"]
+exclude = [
+    ".git",
+    "__pycache__",
+    "backend/migrations",
+    "infrastructure/pgdata",
+    "ml/synthea",
+    "frontend/node_modules",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "S"]
+ignore = [
+    "E501",  # line length handled conservatively
+    "B008",  # Depends(...) in FastAPI route signatures
+    "B904",  # FastAPI HTTPException re-raise style
+    "E712",  # SQLAlchemy Boolean column == False / == True filters
+    "S101",  # assert allowed in pytest suites
+    "S104",  # 0.0.0.0 bind intentionally used in containerized server examples
+    "S105",  # password variable names in schema/config constants
+    "S106",  # password args in test fixtures
+    "S608",  # parameterized sqlalchemy text queries
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E402", "S101", "S105", "S106", "S107", "S113", "S603", "S607"]
+"tests_phase4a1/**" = ["E402", "S101", "S105", "S106", "S603", "S607"]
+"tests_phase5/**" = ["E402", "S101", "S105", "S106"]
+"tests_phase6c/**" = ["E402", "S101", "S105", "S106"]
+"tests_phase6d/**" = ["E402", "S101", "S105", "S106"]
+"tests_phase6e/**" = ["E402", "S101", "S105", "S106"]
+"tests_phase6f/**" = ["E402", "S101", "S105", "S106"]
+"tests_phase6g/**" = ["E402", "S101", "S105", "S106"]
+"tests_phase7/**" = ["S101", "S106", "ARG001", "ARG002", "PLR2004"]
+"infrastructure/scripts/**" = ["E402", "S101", "S105", "S106", "S603", "S607", "S608"]
+"ml/**" = ["E402", "S603", "S607"]
+
+[tool.mypy]
+python_version = "3.13"
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = false
+exclude = '(backend/migrations|infrastructure/pgdata|ml/synthea)'
+
+[tool.coverage.run]
+source = ["backend/app"]
+concurrency = ["greenlet", "thread"]
+omit = [
+    "backend/migrations/*",
+    "backend/app/scripts/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

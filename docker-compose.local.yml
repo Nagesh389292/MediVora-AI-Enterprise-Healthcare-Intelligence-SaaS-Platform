@@ -1,0 +1,120 @@
+name: medivora-local
+
+services:
+  postgres:
+    volumes:
+      - pgdata_prod:/var/lib/postgresql/data
+    networks:
+      - medivora_internal
+
+  redis:
+    volumes:
+      - redis_prod:/data
+    networks:
+      - medivora_internal
+
+  migrate:
+    image: medivora-backend:1.7.0-dev
+    pull_policy: never
+    networks:
+      - medivora_internal
+
+  backend:
+    image: medivora-backend:1.7.0-dev
+    pull_policy: never
+    environment:
+      SYNTHETIC_WORKFLOW_VALIDATION_ONLY: ${SYNTHETIC_WORKFLOW_VALIDATION_ONLY:-true}
+      ALLOW_SYNTHETIC_DEMO_SEED: ${ALLOW_SYNTHETIC_DEMO_SEED:-true}
+      ABDM_MODE: ${ABDM_MODE:-SYNTHETIC_READINESS_ONLY}
+      BILLING_PROVIDER: ${BILLING_PROVIDER:-mock}
+      MOCK_BILLING_WEBHOOK_SECRET: ${MOCK_BILLING_WEBHOOK_SECRET:-}
+      MLFLOW_ENABLED: ${MLFLOW_ENABLED:-false}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
+      ML_REQUIRE_ARTIFACT_SIGNATURE: ${ML_REQUIRE_ARTIFACT_SIGNATURE:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://127.0.0.1:8080","http://localhost:8080"]}
+    volumes:
+      - ./infrastructure/scripts/seed_local_demo.py:/app/infrastructure/scripts/seed_local_demo.py:ro
+    networks:
+      - medivora_internal
+
+  worker:
+    image: medivora-worker:1.7.0-dev
+    pull_policy: never
+    environment:
+      SYNTHETIC_WORKFLOW_VALIDATION_ONLY: ${SYNTHETIC_WORKFLOW_VALIDATION_ONLY:-true}
+      ABDM_MODE: ${ABDM_MODE:-SYNTHETIC_READINESS_ONLY}
+      MLFLOW_ENABLED: ${MLFLOW_ENABLED:-false}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
+    networks:
+      - medivora_internal
+
+  frontend:
+    image: medivora-frontend:1.7.0-dev
+    pull_policy: never
+    ports: !override
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:8080"
+    networks:
+      - medivora_internal
+
+  synthetic-seed:
+    profiles: ["synthetic-seed"]
+    image: medivora-backend:1.7.0-dev
+    pull_policy: never
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      ALLOW_SYNTHETIC_DEMO_SEED: ${ALLOW_SYNTHETIC_DEMO_SEED:-true}
+      SYNTHETIC_WORKFLOW_VALIDATION_ONLY: ${SYNTHETIC_WORKFLOW_VALIDATION_ONLY:-true}
+      ABDM_MODE: ${ABDM_MODE:-SYNTHETIC_READINESS_ONLY}
+      BILLING_PROVIDER: ${BILLING_PROVIDER:-mock}
+      DEMO_ACCOUNT_PASSWORD: ${DEMO_ACCOUNT_PASSWORD:?DEMO_ACCOUNT_PASSWORD must be set in .env.local-demo}
+    volumes:
+      - ./infrastructure/scripts/seed_local_demo.py:/app/infrastructure/scripts/seed_local_demo.py:ro
+    command: ["python", "/app/infrastructure/scripts/seed_local_demo.py"]
+    networks:
+      - medivora_internal
+
+  mlflow:
+    profiles: ["mlops"]
+    image: medivora-worker:1.7.0-dev
+    pull_policy: never
+    command: !override
+      - mlflow
+      - server
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5000"
+      - --workers
+      - "1"
+      - --allowed-hosts
+      - "mlflow:5000,127.0.0.1:5000,localhost:5000"
+      - --backend-store-uri
+      - sqlite:////app/mlflow/mlflow.db
+      - --default-artifact-root
+      - /app/mlflow/artifacts
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1536M
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 45s
+    networks:
+      - medivora_internal
+
+  grafana:
+    profiles: ["observability"]
+    ports: !override
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    networks:
+      - medivora_internal

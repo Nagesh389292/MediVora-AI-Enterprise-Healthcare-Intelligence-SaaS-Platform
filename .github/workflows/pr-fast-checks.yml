@@ -1,0 +1,53 @@
+name: PR Fast Checks
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend-fast:
+    uses: ./.github/workflows/_reusable-backend-qa.yml
+    with:
+      run_full_suite: false
+
+  frontend-fast:
+    uses: ./.github/workflows/_reusable-frontend-qa.yml
+    with:
+      run_playwright: false
+      max_warnings: 0
+
+  security-fast:
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/_reusable-security-scan.yml
+    with:
+      scan_scope: fast
+
+  terraform-validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Check formatting and validate environments (offline)
+        run: |
+          terraform -chdir=infrastructure/terraform fmt -check -recursive
+          for env in dev staging prod; do
+            terraform -chdir="infrastructure/terraform/environments/${env}" init -backend=false -input=false
+            terraform -chdir="infrastructure/terraform/environments/${env}" validate
+          done

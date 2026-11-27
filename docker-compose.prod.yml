@@ -1,0 +1,355 @@
+name: medivora-ai-prod
+
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:?POSTGRES_ADMIN_USER must be set}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?POSTGRES_ADMIN_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:-medivora_db}
+    volumes:
+      - pgdata_prod:/var/lib/postgresql/data
+    networks:
+      - medivora_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1G
+
+  redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    command: ["sh", "-c", "exec redis-server --requirepass \"$${REDIS_PASSWORD}\" --appendonly yes"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
+    volumes:
+      - redis_prod:/data
+    networks:
+      - medivora_internal
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$${REDIS_PASSWORD}\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  migrate:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_ADMIN_URL: postgresql://${POSTGRES_ADMIN_USER:?set}:${POSTGRES_ADMIN_PASSWORD:?set}@postgres:5432/${POSTGRES_DB:-medivora_db}
+      MEDIVORA_DEPLOYER_PASSWORD: ${MEDIVORA_DEPLOYER_PASSWORD:?set}
+      MEDIVORA_APP_PASSWORD: ${MEDIVORA_APP_PASSWORD:?set}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_ADMIN_USER:?set}:${POSTGRES_ADMIN_PASSWORD:?set}@postgres:5432/${POSTGRES_DB:-medivora_db}
+      GOVERNANCE_ASSERTION_SIGNING_KEY_ID: ${GOVERNANCE_ASSERTION_SIGNING_KEY_ID:?set}
+      GOVERNANCE_ASSERTION_SIGNING_SECRET: ${GOVERNANCE_ASSERTION_SIGNING_SECRET:?set}
+    command: >
+      sh -c "
+        python /app/infrastructure/scripts/bootstrap_prod_db.py --init-roles &&
+        alembic -c /app/backend/alembic.ini upgrade head &&
+        python /app/infrastructure/scripts/bootstrap_prod_db.py --sync-signing-key
+      "
+    networks:
+      - medivora_internal
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  backend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      PROJECT_NAME: ${PROJECT_NAME:-MediVora AI}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set}
+      DATABASE_URL: postgresql+asyncpg://medivora_app:${MEDIVORA_APP_PASSWORD:?set}@postgres:5432/${POSTGRES_DB:-medivora_db}
+      POSTGRES_SERVER: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: medivora_app
+      POSTGRES_PASSWORD: ${MEDIVORA_APP_PASSWORD:?set}
+      POSTGRES_DB: ${POSTGRES_DB:-medivora_db}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-15}
+      DB_POOL_RECYCLE_SECONDS: ${DB_POOL_RECYCLE_SECONDS:-1800}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set}
+      REQUIRE_REDIS_READINESS: ${REQUIRE_REDIS_READINESS:-true}
+      GOVERNANCE_ASSERTION_SIGNING_KEY_ID: ${GOVERNANCE_ASSERTION_SIGNING_KEY_ID:?set}
+      GOVERNANCE_ASSERTION_SIGNING_SECRET: ${GOVERNANCE_ASSERTION_SIGNING_SECRET:?set}
+      FEATURE_SNAPSHOT_ENCRYPTION_KEY_ID: ${FEATURE_SNAPSHOT_ENCRYPTION_KEY_ID:-kms-snap-2026-01}
+      FEATURE_SNAPSHOT_ENCRYPTION_KEY_VERSION: ${FEATURE_SNAPSHOT_ENCRYPTION_KEY_VERSION:-1}
+      FEATURE_SNAPSHOT_ENCRYPTION_KEY_B64: ${FEATURE_SNAPSHOT_ENCRYPTION_KEY_B64:?set}
+      ML_MODEL_REGISTRY_PATH: /app/ml/registry
+      ML_MODEL_ARTIFACT_S3_BUCKET: ${ML_MODEL_ARTIFACT_S3_BUCKET:-}
+      MLFLOW_ENABLED: ${MLFLOW_ENABLED:-false}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
+      ML_REQUIRE_ARTIFACT_SIGNATURE: ${ML_REQUIRE_ARTIFACT_SIGNATURE:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:8080"]}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-unconfigured}
+    networks:
+      - medivora_internal
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+
+  worker:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/worker.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set}
+      DATABASE_URL: postgresql+asyncpg://medivora_app:${MEDIVORA_APP_PASSWORD:?set}@postgres:5432/${POSTGRES_DB:-medivora_db}
+      POSTGRES_SERVER: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: medivora_app
+      POSTGRES_PASSWORD: ${MEDIVORA_APP_PASSWORD:?set}
+      POSTGRES_DB: ${POSTGRES_DB:-medivora_db}
+      GOVERNANCE_ASSERTION_SIGNING_KEY_ID: ${GOVERNANCE_ASSERTION_SIGNING_KEY_ID:?set}
+      GOVERNANCE_ASSERTION_SIGNING_SECRET: ${GOVERNANCE_ASSERTION_SIGNING_SECRET:?set}
+      FEATURE_SNAPSHOT_ENCRYPTION_KEY_B64: ${FEATURE_SNAPSHOT_ENCRYPTION_KEY_B64:?set}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-unconfigured}
+      WORKER_POLL_INTERVAL_SECONDS: ${WORKER_POLL_INTERVAL_SECONDS:-2.0}
+      ML_MODEL_REGISTRY_PATH: /app/ml/registry
+      ML_MODEL_ARTIFACT_S3_BUCKET: ${ML_MODEL_ARTIFACT_S3_BUCKET:-}
+      ML_DRIFT_WORKER_ENABLED: ${ML_DRIFT_WORKER_ENABLED:-true}
+      ML_DRIFT_WORKER_INTERVAL_SECONDS: ${ML_DRIFT_WORKER_INTERVAL_SECONDS:-3600}
+      MLFLOW_ENABLED: ${MLFLOW_ENABLED:-false}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
+    networks:
+      - medivora_internal
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/frontend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+    networks:
+      - medivora_internal
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/nginx-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  synthetic-seed:
+    profiles: ["synthetic-seed"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    restart: "no"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      ALLOW_SYNTHETIC_DEMO_SEED: ${ALLOW_SYNTHETIC_DEMO_SEED:-false}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      SECRET_KEY: ${SECRET_KEY:?set}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_ADMIN_USER:?set}:${POSTGRES_ADMIN_PASSWORD:?set}@postgres:5432/${POSTGRES_DB:-medivora_db}
+      APP_RUNTIME_DATABASE_URL: postgresql+asyncpg://medivora_app:${MEDIVORA_APP_PASSWORD:?set}@postgres:5432/${POSTGRES_DB:-medivora_db}
+      POSTGRES_ADMIN_URL: postgresql+asyncpg://${POSTGRES_ADMIN_USER:?set}:${POSTGRES_ADMIN_PASSWORD:?set}@postgres:5432/${POSTGRES_DB:-medivora_db}
+      GOVERNANCE_ASSERTION_SIGNING_KEY_ID: ${GOVERNANCE_ASSERTION_SIGNING_KEY_ID:?set}
+      GOVERNANCE_ASSERTION_SIGNING_SECRET: ${GOVERNANCE_ASSERTION_SIGNING_SECRET:?set}
+      FEATURE_SNAPSHOT_ENCRYPTION_KEY_B64: ${FEATURE_SNAPSHOT_ENCRYPTION_KEY_B64:?set}
+      ML_MODEL_REGISTRY_PATH: /app/ml/registry
+    command: ["python", "/app/infrastructure/scripts/bootstrap_prod_db.py", "--seed-synthetic"]
+    networks:
+      - medivora_internal
+
+  mlflow:
+    profiles: ["mlops"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/worker.Dockerfile
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - mlflow
+      - server
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5000"
+      - --backend-store-uri
+      - sqlite:////app/mlflow/mlflow.db
+      - --default-artifact-root
+      - /app/mlflow/artifacts
+    expose:
+      - "5000"
+    volumes:
+      - mlflow_data_prod:/app/mlflow
+    networks:
+      - medivora_internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+  prometheus:
+    profiles: ["observability"]
+    image: prom/prometheus:v2.48.0
+    restart: unless-stopped
+    user: "65534:65534"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./infrastructure/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data_prod:/prometheus
+    networks:
+      - medivora_internal
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+  grafana:
+    profiles: ["observability"]
+    image: grafana/grafana:10.2.0
+    restart: unless-stopped
+    user: "472:472"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - prometheus
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-medivora-local-grafana-only}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./infrastructure/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data_prod:/var/lib/grafana
+    networks:
+      - medivora_internal
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+networks:
+  medivora_internal:
+    driver: bridge
+
+volumes:
+  pgdata_prod:
+  redis_prod:
+  mlflow_data_prod:
+  prometheus_data_prod:
+  grafana_data_prod:

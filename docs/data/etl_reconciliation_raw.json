@@ -1,0 +1,235 @@
+{
+  "timestamp": "2026-11-11T11:44:17.353828",
+  "run1": {
+    "reconciliation": {
+      "patients": {
+        "read": 1155,
+        "inserted": 1000,
+        "updated": 170,
+        "skipped": 0,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "encounters": {
+        "read": 63363,
+        "inserted": 18744,
+        "updated": 0,
+        "skipped": 0,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "allergies": {
+        "read": 898,
+        "inserted": 840,
+        "updated": 0,
+        "skipped": 0,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "vital_signs": {
+        "read": 545785,
+        "inserted": 4918,
+        "updated": 0,
+        "skipped": 0,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "lab_orders": {
+        "read": 0,
+        "inserted": 350,
+        "updated": 0,
+        "skipped": 0,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "lab_results": {
+        "read": 0,
+        "inserted": 3659,
+        "updated": 0,
+        "skipped": 0,
+        "rejected": 0,
+        "duplicate_source_ids": 197
+      },
+      "prescriptions": {
+        "read": 63475,
+        "inserted": 472,
+        "updated": 0,
+        "skipped": 467,
+        "rejected": 1561,
+        "duplicate_source_ids": 0
+      },
+      "alerts": {
+        "read": 0,
+        "inserted": 25,
+        "updated": 0,
+        "skipped": 0,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      }
+    },
+    "fk_violations": 0,
+    "execution_time_seconds": 41.41
+  },
+  "run2": {
+    "reconciliation": {
+      "patients": {
+        "read": 1155,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 1000,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "encounters": {
+        "read": 63363,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 18744,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "allergies": {
+        "read": 898,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 840,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "vital_signs": {
+        "read": 545785,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 4918,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "lab_orders": {
+        "read": 0,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 350,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "lab_results": {
+        "read": 0,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 3659,
+        "rejected": 0,
+        "duplicate_source_ids": 197
+      },
+      "prescriptions": {
+        "read": 63475,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 939,
+        "rejected": 1561,
+        "duplicate_source_ids": 0
+      },
+      "alerts": {
+        "read": 0,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 25,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      }
+    },
+    "fk_violations": 0,
+    "execution_time_seconds": 10.29
+  },
+  "run3": {
+    "reconciliation": {
+      "patients": {
+        "read": 1155,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 1000,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "encounters": {
+        "read": 63363,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 18744,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "allergies": {
+        "read": 898,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 840,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "vital_signs": {
+        "read": 545785,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 4918,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "lab_orders": {
+        "read": 0,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 350,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      },
+      "lab_results": {
+        "read": 0,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 3659,
+        "rejected": 0,
+        "duplicate_source_ids": 197
+      },
+      "prescriptions": {
+        "read": 63475,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 939,
+        "rejected": 1561,
+        "duplicate_source_ids": 0
+      },
+      "alerts": {
+        "read": 0,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 25,
+        "rejected": 0,
+        "duplicate_source_ids": 0
+      }
+    },
+    "fk_violations": 0,
+    "execution_time_seconds": 14.89
+  },
+  "database_counts": {
+    "organizations": 1,
+    "users": 1,
+    "patients": 1000,
+    "allergies": 840,
+    "encounters": 18744,
+    "clinical_notes": 18744,
+    "vital_signs": 4918,
+    "lab_orders": 350,
+    "lab_results": 3659,
+    "prescriptions": 472,
+    "prescription_items": 472,
+    "alert_notifications": 25
+  },
+  "allergy_status_breakdown": {
+    "NOT_RECORDED": 830,
+    "KNOWN_ALLERGY": 170
+  },
+  "flagged_vitals_count": 0,
+  "abnormal_labs_count": 0,
+  "critical_labs_count": 0,
+  "fk_violations_final": 0
+}

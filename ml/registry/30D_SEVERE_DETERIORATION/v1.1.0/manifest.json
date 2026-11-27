@@ -1,0 +1,535 @@
+{
+  "model_name": "medivora_deterioration_30d",
+  "version": "v1.1.0",
+  "target_endpoint": "30D_SEVERE_DETERIORATION",
+  "feature_set_version": "feat-v1.0.0",
+  "base_algorithm": "random_forest",
+  "calibration_method": "isotonic",
+  "random_seed": 42,
+  "artifact_uri": "ml/registry/30D_SEVERE_DETERIORATION/v1.1.0/model.joblib",
+  "artifact_sha256": "38ace2694bfa0944b8d474a00b957d1a044026af7f21157014e28721807de230",
+  "training_dataset_uri": "ml/data/phase5_ground_truth_cohort.csv",
+  "training_dataset_sha256": "080a820f4f1540ba973a033e2c7ad1f8716c1239348c9d06cd86ad015cdda7e8",
+  "dataset_lineage": {
+    "evidence_scope": "SYNTHETIC_WORKFLOW_VALIDATION_ONLY",
+    "csv_dir_uri": "ml/synthea/output/csv",
+    "raw_input_csvs": {
+      "patients.csv": {
+        "uri": "ml/synthea/output/csv/patients.csv",
+        "sha256": "13c67dba3333c1a575cb1bd6172438b34da526d07b68519e5a33c267543aea26",
+        "size_bytes": 336195
+      },
+      "encounters.csv": {
+        "uri": "ml/synthea/output/csv/encounters.csv",
+        "sha256": "83c90fdc034c3c4bde57d7205b6d1634066352fd8b45dd94c313c2f2b09c88d9",
+        "size_bytes": 19743320
+      },
+      "observations.csv": {
+        "uri": "ml/synthea/output/csv/observations.csv",
+        "sha256": "8a0442f8c5517a002d938ac0e6d9462e868a447d9324a9239d004f340c27e5f2",
+        "size_bytes": 95553561
+      },
+      "conditions.csv": {
+        "uri": "ml/synthea/output/csv/conditions.csv",
+        "sha256": "524cbf146efb1ced6501620239618c86fc470e1f6ced7be98198d591bdc5f2ad",
+        "size_bytes": 5362003
+      },
+      "medications.csv": {
+        "uri": "ml/synthea/output/csv/medications.csv",
+        "sha256": "360cff231247ebf94c7fc90cf7e9f7a5c0c8d2b469d4a48fa50444fbb8a1d09b",
+        "size_bytes": 15537976
+      }
+    },
+    "cohort_csv": {
+      "uri": "ml/data/phase5_ground_truth_cohort.csv",
+      "sha256": "080a820f4f1540ba973a033e2c7ad1f8716c1239348c9d06cd86ad015cdda7e8",
+      "row_count": 1841
+    }
+  },
+  "training_code_commit_hash": "0000000000000000000000000000000000000000",
+  "training_environment_spec": {
+    "python": "3.13.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scikit_learn": "1.7.2",
+    "xgboost": "3.4.0",
+    "shap": "0.52.0",
+    "pandas": "2.3.2",
+    "numpy": "2.2.6",
+    "joblib": "1.5.2"
+  },
+  "hyperparameters": {
+    "base_algorithm": "random_forest",
+    "calibration_method": "isotonic",
+    "selected_params": {
+      "max_depth": 6,
+      "min_samples_leaf": 5,
+      "n_estimators": 200
+    },
+    "estimator_params": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": "balanced",
+      "criterion": "gini",
+      "max_depth": 6,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 5,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 200,
+      "n_jobs": null,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "candidate_grids": {
+      "logistic_regression": {
+        "C": [
+          0.2,
+          0.5,
+          1.0,
+          2.0
+        ]
+      },
+      "random_forest": {
+        "n_estimators": [
+          120,
+          200
+        ],
+        "max_depth": [
+          4,
+          6
+        ],
+        "min_samples_leaf": [
+          3,
+          5
+        ]
+      },
+      "xgboost": {
+        "n_estimators": [
+          100,
+          150
+        ],
+        "max_depth": [
+          3,
+          4
+        ],
+        "learning_rate": [
+          0.03,
+          0.05
+        ]
+      }
+    }
+  },
+  "evidence_disclaimer": "SYNTHETIC_WORKFLOW_VALIDATION_ONLY (Synthea cohort; NOT proof of clinical efficacy)",
+  "operating_threshold_selected": 0.03,
+  "operating_thresholds": {
+    "LOW": 0.015,
+    "MODERATE": 0.03,
+    "HIGH": 0.15,
+    "CRITICAL": 0.3
+  },
+  "threshold_calibration": {
+    "selection_split": "train_val_oof_calibrated",
+    "selection_rule": "f_beta_with_sensitivity_and_specificity_floors",
+    "criteria": {
+      "min_sensitivity": 0.5,
+      "min_specificity": 0.45,
+      "beta": 2.0
+    },
+    "selected_threshold": 0.03,
+    "validation_metrics_at_threshold": {
+      "threshold": 0.03,
+      "auroc": 0.6938,
+      "auprc": 0.116,
+      "brier_score": 0.0199,
+      "ece": 0.0049,
+      "sensitivity": 0.5333,
+      "specificity": 0.8456,
+      "ppv": 0.0687,
+      "npv": 0.9884,
+      "alert_volume_per_100_discharges": 16.24,
+      "decision_curve_net_benefit": 0.0065,
+      "positive_rate": 0.0209,
+      "n_samples": 1435
+    }
+  },
+  "split_counts": {
+    "train_rows": 1100,
+    "val_rows": 335,
+    "train_val_rows": 1435,
+    "holdout_test_rows": 397,
+    "train_patients": 168,
+    "test_patients": 57,
+    "patient_overlap": 0
+  },
+  "candidate_comparison": {
+    "logistic_regression": {
+      "cv_tuning": {
+        "best_params": {
+          "C": 0.2
+        },
+        "best_cv_selection_score": 0.47635,
+        "best_cv_metrics": {
+          "threshold": 0.45,
+          "auroc": 0.5714,
+          "auprc": 0.0357,
+          "brier_score": 0.1901,
+          "ece": 0.333,
+          "sensitivity": 0.5,
+          "specificity": 0.6698,
+          "ppv": 0.0313,
+          "npv": 0.9843,
+          "alert_volume_per_100_discharges": 33.38,
+          "decision_curve_net_benefit": -0.2541,
+          "positive_rate": 0.0209,
+          "n_samples": 1435
+        },
+        "trials_evaluated": 4
+      },
+      "validation": {
+        "threshold": 0.45,
+        "auroc": 0.6032,
+        "auprc": 0.0504,
+        "brier_score": 0.2465,
+        "ece": 0.3692,
+        "sensitivity": 0.625,
+        "specificity": 0.6177,
+        "ppv": 0.0385,
+        "npv": 0.9854,
+        "alert_volume_per_100_discharges": 38.81,
+        "decision_curve_net_benefit": -0.2904,
+        "positive_rate": 0.0239,
+        "n_samples": 335
+      },
+      "holdout_test": {
+        "threshold": 0.45,
+        "auroc": 0.5864,
+        "auprc": 0.0393,
+        "brier_score": 0.1983,
+        "ece": 0.322,
+        "sensitivity": 0.4545,
+        "specificity": 0.6943,
+        "ppv": 0.0407,
+        "npv": 0.9781,
+        "alert_volume_per_100_discharges": 30.98,
+        "decision_curve_net_benefit": -0.2306,
+        "positive_rate": 0.0277,
+        "n_samples": 397
+      }
+    },
+    "random_forest": {
+      "cv_tuning": {
+        "best_params": {
+          "max_depth": 6,
+          "min_samples_leaf": 5,
+          "n_estimators": 200
+        },
+        "best_cv_selection_score": 0.66955,
+        "best_cv_metrics": {
+          "threshold": 0.45,
+          "auroc": 0.695,
+          "auprc": 0.1215,
+          "brier_score": 0.0509,
+          "ece": 0.1453,
+          "sensitivity": 0.3,
+          "specificity": 0.963,
+          "ppv": 0.1475,
+          "npv": 0.9847,
+          "alert_volume_per_100_discharges": 4.25,
+          "decision_curve_net_benefit": -0.0234,
+          "positive_rate": 0.0209,
+          "n_samples": 1435
+        },
+        "trials_evaluated": 8
+      },
+      "validation": {
+        "threshold": 0.45,
+        "auroc": 0.737,
+        "auprc": 0.3052,
+        "brier_score": 0.0458,
+        "ece": 0.1357,
+        "sensitivity": 0.25,
+        "specificity": 0.9817,
+        "ppv": 0.25,
+        "npv": 0.9817,
+        "alert_volume_per_100_discharges": 2.39,
+        "decision_curve_net_benefit": -0.0087,
+        "positive_rate": 0.0239,
+        "n_samples": 335
+      },
+      "holdout_test": {
+        "threshold": 0.45,
+        "auroc": 0.7321,
+        "auprc": 0.1542,
+        "brier_score": 0.0572,
+        "ece": 0.1399,
+        "sensitivity": 0.1818,
+        "specificity": 0.943,
+        "ppv": 0.0833,
+        "npv": 0.9759,
+        "alert_volume_per_100_discharges": 6.05,
+        "decision_curve_net_benefit": -0.0403,
+        "positive_rate": 0.0277,
+        "n_samples": 397
+      }
+    },
+    "xgboost": {
+      "cv_tuning": {
+        "best_params": {
+          "learning_rate": 0.03,
+          "max_depth": 3,
+          "n_estimators": 100
+        },
+        "best_cv_selection_score": 0.66745,
+        "best_cv_metrics": {
+          "threshold": 0.45,
+          "auroc": 0.6907,
+          "auprc": 0.1353,
+          "brier_score": 0.0465,
+          "ece": 0.1226,
+          "sensitivity": 0.2333,
+          "specificity": 0.9516,
+          "ppv": 0.0933,
+          "npv": 0.9831,
+          "alert_volume_per_100_discharges": 5.23,
+          "decision_curve_net_benefit": -0.0339,
+          "positive_rate": 0.0209,
+          "n_samples": 1435
+        },
+        "trials_evaluated": 8
+      },
+      "validation": {
+        "threshold": 0.45,
+        "auroc": 0.6762,
+        "auprc": 0.2105,
+        "brier_score": 0.0402,
+        "ece": 0.0985,
+        "sensitivity": 0.25,
+        "specificity": 0.9755,
+        "ppv": 0.2,
+        "npv": 0.9815,
+        "alert_volume_per_100_discharges": 2.99,
+        "decision_curve_net_benefit": -0.0136,
+        "positive_rate": 0.0239,
+        "n_samples": 335
+      },
+      "holdout_test": {
+        "threshold": 0.45,
+        "auroc": 0.7558,
+        "auprc": 0.0693,
+        "brier_score": 0.0506,
+        "ece": 0.1101,
+        "sensitivity": 0.0909,
+        "specificity": 0.9585,
+        "ppv": 0.0588,
+        "npv": 0.9737,
+        "alert_volume_per_100_discharges": 4.28,
+        "decision_curve_net_benefit": -0.0305,
+        "positive_rate": 0.0277,
+        "n_samples": 397
+      }
+    },
+    "lace_index_benchmark": {
+      "validation": {
+        "threshold": 0.5,
+        "auroc": 0.3473,
+        "auprc": 0.019,
+        "brier_score": 0.2382,
+        "ece": 0.4473,
+        "sensitivity": 0.125,
+        "specificity": 0.6055,
+        "ppv": 0.0077,
+        "npv": 0.9659,
+        "alert_volume_per_100_discharges": 38.81,
+        "decision_curve_net_benefit": -0.3821,
+        "positive_rate": 0.0239,
+        "n_samples": 335
+      },
+      "holdout_test": {
+        "threshold": 0.5,
+        "auroc": 0.4759,
+        "auprc": 0.0308,
+        "brier_score": 0.2008,
+        "ece": 0.407,
+        "sensitivity": 0.0,
+        "specificity": 0.7487,
+        "ppv": 0.0,
+        "npv": 0.9633,
+        "alert_volume_per_100_discharges": 24.43,
+        "decision_curve_net_benefit": -0.2443,
+        "positive_rate": 0.0277,
+        "n_samples": 397
+      }
+    },
+    "hospital_score_benchmark": {
+      "validation": {
+        "threshold": 0.45,
+        "auroc": 0.3352,
+        "auprc": 0.0185,
+        "brier_score": 0.2353,
+        "ece": 0.3878,
+        "sensitivity": 0.25,
+        "specificity": 0.5872,
+        "ppv": 0.0146,
+        "npv": 0.9697,
+        "alert_volume_per_100_discharges": 40.9,
+        "decision_curve_net_benefit": -0.3237,
+        "positive_rate": 0.0239,
+        "n_samples": 335
+      },
+      "holdout_test": {
+        "threshold": 0.45,
+        "auroc": 0.5333,
+        "auprc": 0.0292,
+        "brier_score": 0.2095,
+        "ece": 0.3629,
+        "sensitivity": 0.4545,
+        "specificity": 0.5052,
+        "ppv": 0.0255,
+        "npv": 0.9701,
+        "alert_volume_per_100_discharges": 49.37,
+        "decision_curve_net_benefit": -0.381,
+        "positive_rate": 0.0277,
+        "n_samples": 397
+      }
+    }
+  },
+  "calibrated_champion_holdout": {
+    "threshold": 0.03,
+    "auroc": 0.7299,
+    "auprc": 0.1521,
+    "brier_score": 0.0268,
+    "ece": 0.0086,
+    "sensitivity": 0.7273,
+    "specificity": 0.7306,
+    "ppv": 0.0714,
+    "npv": 0.9895,
+    "alert_volume_per_100_discharges": 28.21,
+    "decision_curve_net_benefit": 0.012,
+    "positive_rate": 0.0277,
+    "n_samples": 397
+  },
+  "calibrated_champion_holdout_at_0_45": {
+    "threshold": 0.45,
+    "auroc": 0.7299,
+    "auprc": 0.1521,
+    "brier_score": 0.0268,
+    "ece": 0.0086,
+    "sensitivity": 0.0,
+    "specificity": 1.0,
+    "ppv": 0.0,
+    "npv": 0.9723,
+    "alert_volume_per_100_discharges": 0.0,
+    "decision_curve_net_benefit": 0.0,
+    "positive_rate": 0.0277,
+    "n_samples": 397
+  },
+  "subgroup_performance": {
+    "age_65_plus": {
+      "threshold": 0.03,
+      "auroc": 0.6766,
+      "auprc": 0.2639,
+      "brier_score": 0.0261,
+      "ece": 0.0138,
+      "sensitivity": 0.6667,
+      "specificity": 0.6368,
+      "ppv": 0.0519,
+      "npv": 0.9846,
+      "alert_volume_per_100_discharges": 37.2,
+      "decision_curve_net_benefit": 0.0084,
+      "positive_rate": 0.029,
+      "n_samples": 207
+    },
+    "age_under_65": {
+      "threshold": 0.03,
+      "auroc": 0.8422,
+      "auprc": 0.1007,
+      "brier_score": 0.0275,
+      "ece": 0.0237,
+      "sensitivity": 0.8,
+      "specificity": 0.8324,
+      "ppv": 0.1143,
+      "npv": 0.9935,
+      "alert_volume_per_100_discharges": 18.42,
+      "decision_curve_net_benefit": 0.016,
+      "positive_rate": 0.0263,
+      "n_samples": 190
+    },
+    "female": {
+      "threshold": 0.03,
+      "auroc": 0.7432,
+      "auprc": 0.0437,
+      "brier_score": 0.0173,
+      "ece": 0.0119,
+      "sensitivity": 0.6667,
+      "specificity": 0.7755,
+      "ppv": 0.0435,
+      "npv": 0.9935,
+      "alert_volume_per_100_discharges": 23.12,
+      "decision_curve_net_benefit": 0.0032,
+      "positive_rate": 0.0151,
+      "n_samples": 199
+    },
+    "male": {
+      "threshold": 0.03,
+      "auroc": 0.7207,
+      "auprc": 0.2385,
+      "brier_score": 0.0363,
+      "ece": 0.0165,
+      "sensitivity": 0.75,
+      "specificity": 0.6842,
+      "ppv": 0.0909,
+      "npv": 0.9848,
+      "alert_volume_per_100_discharges": 33.33,
+      "decision_curve_net_benefit": 0.0209,
+      "positive_rate": 0.0404,
+      "n_samples": 198
+    }
+  },
+  "fairness_summary": {
+    "subgroup_count": 4,
+    "auroc_gap": 0.1656,
+    "sensitivity_gap": 0.1333,
+    "specificity_gap": 0.1956,
+    "min_subgroup_auroc": 0.6766,
+    "min_subgroup_sensitivity": 0.6667
+  },
+  "missing_data_sensitivity_30pct": {
+    "threshold": 0.03,
+    "auroc": 0.7333,
+    "auprc": 0.1535,
+    "brier_score": 0.0268,
+    "ece": 0.0097,
+    "sensitivity": 0.7273,
+    "specificity": 0.7358,
+    "ppv": 0.0727,
+    "npv": 0.9895,
+    "alert_volume_per_100_discharges": 27.71,
+    "decision_curve_net_benefit": 0.0122,
+    "positive_rate": 0.0277,
+    "n_samples": 397
+  },
+  "global_shap_importance": {
+    "age_at_discharge": 0.07276,
+    "prior_inpatient_count_365d": 0.06935,
+    "active_conditions_count": 0.0458,
+    "prior_outpatient_visits_180d": 0.04448,
+    "latest_bmi": 0.03331,
+    "index_los_hours": 0.03199,
+    "sex_female": 0.02277,
+    "latest_urea_nitrogen": 0.02152,
+    "active_medications_count": 0.01695,
+    "latest_glucose": 0.01577,
+    "latest_creatinine": 0.0123,
+    "prior_ed_visits_180d": 0.00796,
+    "latest_diastolic_bp": 0.00563,
+    "latest_heart_rate": 0.00496,
+    "latest_systolic_bp": 0.00454,
+    "latest_respiratory_rate": 0.00302
+  }
+}

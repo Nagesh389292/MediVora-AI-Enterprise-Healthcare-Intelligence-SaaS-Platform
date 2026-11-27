@@ -1,0 +1,49 @@
+# Git & CI metadata
+.git
+.github
+.gitignore
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+htmlcov
+coverage.xml
+
+# Python environments & caches
+__pycache__
+*.py[cod]
+*$py.class
+venv
+.venv
+env
+ENV
+
+# Node / Frontend caches (frontend builder installs via npm ci)
+frontend/node_modules
+frontend/dist
+frontend/playwright-report
+frontend/test-results
+
+# Local SQLite databases, logs & dev secrets
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.local
+.env.*.local
+*.log
+logs
+
+# Heavy local datasets & raw simulation outputs (keep ml/registry artifacts + metadata!)
+infrastructure/pgdata
+infrastructure/backups
+infrastructure/terraform
+ml/synthea/output
+ml/synthea/synthea.jar
+mlruns
+mlartifacts
+docs
+!docs/ml/model_evaluation_report.json
+tests
+tests_phase4a1
+tests_phase5

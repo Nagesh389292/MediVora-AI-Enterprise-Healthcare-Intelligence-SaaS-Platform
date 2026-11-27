@@ -1,0 +1,380 @@
+[
+  {
+    "name": "smoke",
+    "concurrency_profile": "2 VU x 5s",
+    "duration_s": 5.03,
+    "total_requests": 220,
+    "success_2xx": 220,
+    "client_4xx": 0,
+    "server_5xx": 0,
+    "network_errors": 0,
+    "rps": 43.78,
+    "error_rate_pct": 0.0,
+    "p50_ms": 39.2,
+    "p95_ms": 108.9,
+    "p99_ms": 135.78,
+    "max_ms": 176.76,
+    "domain_breakdown": {
+      "auth": {
+        "requests": 19,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 27.91,
+        "p95_ms": 61.51
+      },
+      "ehr": {
+        "requests": 39,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 70.15,
+        "p95_ms": 131.03
+      },
+      "fhir": {
+        "requests": 36,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 22.48,
+        "p95_ms": 99.47
+      },
+      "hl7": {
+        "requests": 18,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 55.44,
+        "p95_ms": 105.66
+      },
+      "monitoring": {
+        "requests": 36,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 8.08,
+        "p95_ms": 15.95
+      },
+      "predictive": {
+        "requests": 36,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 39.77,
+        "p95_ms": 83.05
+      },
+      "sentinel": {
+        "requests": 36,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 46.62,
+        "p95_ms": 105.48
+      }
+    },
+    "status_counts": {
+      "200": 220
+    }
+  },
+  {
+    "name": "baseline",
+    "concurrency_profile": "5 VU x 10s",
+    "duration_s": 10.12,
+    "total_requests": 558,
+    "success_2xx": 558,
+    "client_4xx": 0,
+    "server_5xx": 0,
+    "network_errors": 0,
+    "rps": 55.16,
+    "error_rate_pct": 0.0,
+    "p50_ms": 90.84,
+    "p95_ms": 190.76,
+    "p99_ms": 250.75,
+    "max_ms": 318.59,
+    "domain_breakdown": {
+      "auth": {
+        "requests": 46,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 59.27,
+        "p95_ms": 95.31
+      },
+      "ehr": {
+        "requests": 95,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 134.72,
+        "p95_ms": 215.95
+      },
+      "fhir": {
+        "requests": 92,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 59.19,
+        "p95_ms": 213.55
+      },
+      "hl7": {
+        "requests": 45,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 123.05,
+        "p95_ms": 172.7
+      },
+      "monitoring": {
+        "requests": 90,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 13.08,
+        "p95_ms": 24.41
+      },
+      "predictive": {
+        "requests": 94,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 82.56,
+        "p95_ms": 144.13
+      },
+      "sentinel": {
+        "requests": 96,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 107.59,
+        "p95_ms": 179.0
+      }
+    },
+    "status_counts": {
+      "200": 558
+    }
+  },
+  {
+    "name": "sustained",
+    "concurrency_profile": "8 VU x 15s",
+    "duration_s": 15.1,
+    "total_requests": 1013,
+    "success_2xx": 1013,
+    "client_4xx": 0,
+    "server_5xx": 0,
+    "network_errors": 0,
+    "rps": 67.09,
+    "error_rate_pct": 0.0,
+    "p50_ms": 117.53,
+    "p95_ms": 252.13,
+    "p99_ms": 316.34,
+    "max_ms": 358.05,
+    "domain_breakdown": {
+      "auth": {
+        "requests": 83,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 74.27,
+        "p95_ms": 112.11
+      },
+      "ehr": {
+        "requests": 168,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 188.56,
+        "p95_ms": 314.13
+      },
+      "fhir": {
+        "requests": 172,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 92.3,
+        "p95_ms": 261.56
+      },
+      "hl7": {
+        "requests": 86,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 157.65,
+        "p95_ms": 212.45
+      },
+      "monitoring": {
+        "requests": 164,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 16.89,
+        "p95_ms": 29.77
+      },
+      "predictive": {
+        "requests": 171,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 108.31,
+        "p95_ms": 186.94
+      },
+      "sentinel": {
+        "requests": 169,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 138.99,
+        "p95_ms": 227.86
+      }
+    },
+    "status_counts": {
+      "200": 1013
+    }
+  },
+  {
+    "name": "stress",
+    "concurrency_profile": "5 -> 12 -> 20 VU (5s each)",
+    "duration_s": 15.5,
+    "total_requests": 1093,
+    "success_2xx": 1093,
+    "client_4xx": 0,
+    "server_5xx": 0,
+    "network_errors": 0,
+    "rps": 70.51,
+    "error_rate_pct": 0.0,
+    "p50_ms": 142.59,
+    "p95_ms": 424.63,
+    "p99_ms": 508.55,
+    "max_ms": 647.44,
+    "domain_breakdown": {
+      "auth": {
+        "requests": 94,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 110.83,
+        "p95_ms": 237.94
+      },
+      "ehr": {
+        "requests": 192,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 282.65,
+        "p95_ms": 458.6
+      },
+      "fhir": {
+        "requests": 180,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 108.57,
+        "p95_ms": 464.08
+      },
+      "hl7": {
+        "requests": 88,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 236.27,
+        "p95_ms": 419.83
+      },
+      "monitoring": {
+        "requests": 178,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 20.8,
+        "p95_ms": 44.93
+      },
+      "predictive": {
+        "requests": 181,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 164.78,
+        "p95_ms": 340.82
+      },
+      "sentinel": {
+        "requests": 180,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 190.39,
+        "p95_ms": 434.28
+      }
+    },
+    "status_counts": {
+      "200": 1093
+    }
+  },
+  {
+    "name": "spike",
+    "concurrency_profile": "2 -> 25 -> 2 VU (3s/5s/3s)",
+    "duration_s": 11.36,
+    "total_requests": 655,
+    "success_2xx": 655,
+    "client_4xx": 0,
+    "server_5xx": 0,
+    "network_errors": 0,
+    "rps": 57.63,
+    "error_rate_pct": 0.0,
+    "p50_ms": 99.75,
+    "p95_ms": 567.87,
+    "p99_ms": 716.04,
+    "max_ms": 867.16,
+    "domain_breakdown": {
+      "auth": {
+        "requests": 57,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 243.88,
+        "p95_ms": 487.54
+      },
+      "ehr": {
+        "requests": 118,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 371.09,
+        "p95_ms": 640.72
+      },
+      "fhir": {
+        "requests": 110,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 64.68,
+        "p95_ms": 664.07
+      },
+      "hl7": {
+        "requests": 52,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 362.27,
+        "p95_ms": 554.22
+      },
+      "monitoring": {
+        "requests": 102,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 22.17,
+        "p95_ms": 38.76
+      },
+      "predictive": {
+        "requests": 107,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 245.14,
+        "p95_ms": 483.71
+      },
+      "sentinel": {
+        "requests": 109,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 282.74,
+        "p95_ms": 611.01
+      }
+    },
+    "status_counts": {
+      "200": 655
+    }
+  },
+  {
+    "name": "soak",
+    "concurrency_profile": "6 VU x 20s",
+    "duration_s": 20.12,
+    "total_requests": 1247,
+    "success_2xx": 1247,
+    "client_4xx": 0,
+    "server_5xx": 0,
+    "network_errors": 0,
+    "rps": 61.98,
+    "error_rate_pct": 0.0,
+    "p50_ms": 95.37,
+    "p95_ms": 203.42,
+    "p99_ms": 244.66,
+    "max_ms": 307.41,
+    "domain_breakdown": {
+      "auth": {
+        "requests": 103,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 59.65,
+        "p95_ms": 93.48
+      },
+      "ehr": {
+        "requests": 209,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 158.92,
+        "p95_ms": 243.48
+      },
+      "fhir": {
+        "requests": 206,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 68.45,
+        "p95_ms": 217.49
+      },
+      "hl7": {
+        "requests": 103,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 127.95,
+        "p95_ms": 195.59
+      },
+      "monitoring": {
+        "requests": 204,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 14.25,
+        "p95_ms": 27.35
+      },
+      "predictive": {
+        "requests": 211,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 91.93,
+        "p95_ms": 155.15
+      },
+      "sentinel": {
+        "requests": 211,
+        "errors_5xx_or_net": 0,
+        "p50_ms": 113.37,
+        "p95_ms": 185.78
+      }
+    },
+    "status_counts": {
+      "200": 1247
+    }
+  }
+]

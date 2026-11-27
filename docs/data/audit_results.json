@@ -1,0 +1,227 @@
+{
+  "files": [
+    {
+      "file": "patients.csv",
+      "size_mb": 0.32,
+      "total_rows": 1155,
+      "col_count": 25,
+      "duplicates": 0,
+      "missing_cell_pct": 15.99,
+      "unique_patients": 1155,
+      "orphan_patients": 0,
+      "orphan_encounters": 0,
+      "date_range": "1916-01-30 to 2026-10-06",
+      "high_null_cols": [
+        "DEATHDATE (86.6%)",
+        "SUFFIX (98.9%)",
+        "MAIDEN (74.3%)"
+      ]
+    },
+    {
+      "file": "encounters.csv",
+      "size_mb": 18.83,
+      "total_rows": 63363,
+      "col_count": 15,
+      "duplicates": 0,
+      "missing_cell_pct": 10.0,
+      "unique_patients": 1155,
+      "orphan_patients": 0,
+      "orphan_encounters": 0,
+      "date_range": "1918-04-18 to 2026-11-10",
+      "high_null_cols": [
+        "REASONCODE (75.0%)",
+        "REASONDESCRIPTION (75.0%)"
+      ]
+    },
+    {
+      "file": "conditions.csv",
+      "size_mb": 5.11,
+      "total_rows": 40208,
+      "col_count": 6,
+      "duplicates": 0,
+      "missing_cell_pct": 3.46,
+      "unique_patients": 1136,
+      "orphan_patients": 0,
+      "orphan_encounters": 0,
+      "date_range": "1918-04-18 to 2026-11-08",
+      "high_null_cols": []
+    },
+    {
+      "file": "medications.csv",
+      "size_mb": 14.82,
+      "total_rows": 63475,
+      "col_count": 13,
+      "duplicates": 0,
+      "missing_cell_pct": 3.94,
+      "unique_patients": 1090,
+      "orphan_patients": 0,
+      "orphan_encounters": 0,
+      "date_range": "1927-05-27 to 2026-11-10",
+      "high_null_cols": []
+    },
+    {
+      "file": "observations.csv",
+      "size_mb": 91.13,
+      "total_rows": 545785,
+      "col_count": 9,
+      "duplicates": 288,
+      "missing_cell_pct": 5.35,
+      "unique_patients": 1155,
+      "orphan_patients": 0,
+      "orphan_encounters": 0,
+      "date_range": "1935-03-08 to 2026-11-10",
+      "high_null_cols": []
+    },
+    {
+      "file": "allergies.csv",
+      "size_mb": 0.15,
+      "total_rows": 898,
+      "col_count": 15,
+      "duplicates": 0,
+      "missing_cell_pct": 31.12,
+      "unique_patients": 187,
+      "orphan_patients": 0,
+      "orphan_encounters": 0,
+      "date_range": "1920-02-18 to 2025-11-21",
+      "high_null_cols": [
+        "STOP (100.0%)",
+        "REACTION1 (51.1%)",
+        "DESCRIPTION1 (51.1%)",
+        "SEVERITY1 (51.1%)",
+        "REACTION2 (71.2%)",
+        "DESCRIPTION2 (71.2%)",
+        "SEVERITY2 (71.2%)"
+      ]
+    },
+    {
+      "file": "procedures.csv",
+      "size_mb": 15.2,
+      "total_rows": 84840,
+      "col_count": 9,
+      "duplicates": 0,
+      "missing_cell_pct": 17.09,
+      "unique_patients": 1154,
+      "orphan_patients": 0,
+      "orphan_encounters": 0,
+      "date_range": "1935-03-08 to 2026-11-10",
+      "high_null_cols": [
+        "REASONCODE (76.9%)",
+        "REASONDESCRIPTION (76.9%)"
+      ]
+    },
+    {
+      "file": "careplans.csv",
+      "size_mb": 0.67,
+      "total_rows": 3844,
+      "col_count": 9,
+      "duplicates": 0,
+      "missing_cell_pct": 15.84,
+      "unique_patients": 1051,
+      "orphan_patients": 0,
+      "orphan_encounters": 0,
+      "date_range": "1920-02-07 to 2026-11-05",
+      "high_null_cols": []
+    },
+    {
+      "file": "immunizations.csv",
+      "size_mb": 2.47,
+      "total_rows": 17312,
+      "col_count": 6,
+      "duplicates": 0,
+      "missing_cell_pct": 0.0,
+      "unique_patients": 1154,
+      "orphan_patients": 0,
+      "orphan_encounters": 0,
+      "date_range": "1945-02-07 to 2026-11-10",
+      "high_null_cols": []
+    },
+    {
+      "file": "providers.csv",
+      "size_mb": 1.08,
+      "total_rows": 6271,
+      "col_count": 12,
+      "duplicates": 0,
+      "missing_cell_pct": 0.0,
+      "unique_patients": "N/A",
+      "orphan_patients": 0,
+      "orphan_encounters": 0,
+      "date_range": "N/A",
+      "high_null_cols": []
+    },
+    {
+      "file": "organizations.csv",
+      "size_mb": 0.15,
+      "total_rows": 1130,
+      "col_count": 11,
+      "duplicates": 0,
+      "missing_cell_pct": 1.36,
+      "unique_patients": "N/A",
+      "orphan_patients": 0,
+      "orphan_encounters": 0,
+      "date_range": "N/A",
+      "high_null_cols": []
+    }
+  ],
+  "vitals_distribution": {
+    "Systolic Blood Pressure": {
+      "count": 15591,
+      "mean": 123.5,
+      "std": 15.3,
+      "min": 47.1,
+      "max": 200.0,
+      "q25": 113.0,
+      "q75": 130.0,
+      "unit": "mm[Hg]"
+    },
+    "Diastolic Blood Pressure": {
+      "count": 15573,
+      "mean": 82.2,
+      "std": 9.4,
+      "min": 67.0,
+      "max": 122.0,
+      "q25": 76.0,
+      "q75": 85.0,
+      "unit": "mm[Hg]"
+    },
+    "Heart rate": {
+      "count": 13575,
+      "mean": 81.2,
+      "std": 14.9,
+      "min": 50.0,
+      "max": 199.9,
+      "q25": 70.0,
+      "q75": 91.0,
+      "unit": "/min"
+    },
+    "Body Mass Index": {
+      "count": 15117,
+      "mean": 32.7,
+      "std": 18.4,
+      "min": 0.1,
+      "max": 100.0,
+      "q25": 25.2,
+      "q75": 30.3,
+      "unit": "kg/m2"
+    },
+    "Body temperature": {
+      "count": 1240,
+      "mean": 38.2,
+      "std": 1.2,
+      "min": 36.1,
+      "max": 42.2,
+      "q25": 37.4,
+      "q75": 38.6,
+      "unit": "Cel"
+    },
+    "Oxygen saturation": {
+      "count": 567,
+      "mean": 82.2,
+      "std": 4.6,
+      "min": 75.0,
+      "max": 98.5,
+      "q25": 78.1,
+      "q75": 85.6,
+      "unit": "%"
+    }
+  }
+}

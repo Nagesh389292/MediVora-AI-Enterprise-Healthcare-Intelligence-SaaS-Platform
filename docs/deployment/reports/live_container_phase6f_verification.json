@@ -1,0 +1,301 @@
+{
+  "generated_at_utc": "2026-11-26T18:54:02Z",
+  "clinical_boundary": "SYNTHETIC_WORKFLOW_VALIDATION_ONLY",
+  "abdm_mode": "SYNTHETIC_READINESS_ONLY",
+  "containers": {
+    "backend": {
+      "state": "running",
+      "health": "healthy",
+      "exit_code": 0,
+      "readonly_rootfs": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "id": "uid=10001(medivora) gid=10001(medivora) groups=10001(medivora)"
+    },
+    "frontend": {
+      "state": "running",
+      "health": "healthy",
+      "exit_code": 0,
+      "readonly_rootfs": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "id": "uid=101(nginx) gid=101(nginx) groups=101(nginx)"
+    },
+    "migrate": {
+      "state": "exited",
+      "health": "",
+      "exit_code": 0
+    },
+    "mlflow": {
+      "state": "running",
+      "health": "starting",
+      "exit_code": 0,
+      "readonly_rootfs": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "id": "uid=10001(medivora) gid=10001(medivora) groups=10001(medivora)"
+    },
+    "postgres": {
+      "state": "running",
+      "health": "healthy",
+      "exit_code": 0,
+      "readonly_rootfs": false,
+      "cap_drop": null,
+      "security_opt": null,
+      "id": "uid=0(root) gid=0(root) groups=0(root),0(root),1(bin),2(daemon),3(sys),4(adm),6(disk),10(wheel),11(floppy),20(dialout),26(tape),27(video)"
+    },
+    "redis": {
+      "state": "running",
+      "health": "healthy",
+      "exit_code": 0,
+      "readonly_rootfs": false,
+      "cap_drop": null,
+      "security_opt": null,
+      "id": "uid=0(root) gid=0(root) groups=0(root),0(root),1(bin),2(daemon),3(sys),4(adm),6(disk),10(wheel),11(floppy),20(dialout),26(tape),27(video)"
+    },
+    "synthetic-seed": {
+      "state": "exited",
+      "health": "",
+      "exit_code": 1
+    },
+    "worker": {
+      "state": "running",
+      "health": "healthy",
+      "exit_code": 0,
+      "readonly_rootfs": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "id": "uid=10001(medivora) gid=10001(medivora) groups=10001(medivora)"
+    }
+  },
+  "security_headers_and_sri": {
+    "index_status": 200,
+    "index_headers": {
+      "Server": "nginx",
+      "Date": "Thu, 26 Nov 2026 18:54:04 GMT",
+      "Content-Type": "text/html",
+      "Content-Length": "1422",
+      "Last-Modified": "Thu, 26 Nov 2026 18:10:46 GMT",
+      "Connection": "close",
+      "Vary": "Accept-Encoding",
+      "ETag": "\"6b087626-58e\"",
+      "Cache-Control": "no-store, no-cache, must-revalidate",
+      "X-Frame-Options": "SAMEORIGIN",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Embedder-Policy": "require-corp",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self';",
+      "Accept-Ranges": "bytes"
+    },
+    "sri_script_hashes_found": 4,
+    "sri_hashes_sample": [
+      "sha384-IIY2GBIwSK1VtU9IxkIZQEJna5JFEkG7GcAJNyQYVyIwYUK9O2g0I0NmIuAnPZAd",
+      "sha384-qPxsoYyRDnnUXmwrbhXHhrwzkIQmmjTVR3W9IVBT8sxqlc7boNI8dXRoSODLxOtu",
+      "sha384-M6gb14samiDkrYcnRhyjLzab9JcUYP7IFJroAeayvRdUooIejcu7ctv6rT/Xjq69"
+    ],
+    "asset_sample": {
+      "status": 200,
+      "path": "/assets/index-DiSlvbnA.js",
+      "headers": {
+        "Server": "nginx",
+        "Date": "Thu, 26 Nov 2026 18:54:04 GMT",
+        "Content-Type": "application/javascript",
+        "Content-Length": "95367",
+        "Last-Modified": "Thu, 26 Nov 2026 18:10:46 GMT",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "ETag": "\"6b087626-17487\"",
+        "Expires": "Fri, 26 Nov 2027 18:54:04 GMT",
+        "Cache-Control": "max-age=31536000",
+        "X-Frame-Options": "SAMEORIGIN",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "require-corp",
+        "Cross-Origin-Resource-Policy": "same-origin",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self';",
+        "Accept-Ranges": "bytes"
+      }
+    }
+  },
+  "api_workflows": {
+    "fhir_metadata": {
+      "status": 200,
+      "fhirVersion": "4.0.1",
+      "resourceType": "CapabilityStatement"
+    },
+    "fhir_patient_search": {
+      "status": 200,
+      "total": 5,
+      "first_patient_id": "ce9f97e9-f9e2-4b8e-be9f-21f024a0df86"
+    },
+    "fhir_patient_read": {
+      "status": 200,
+      "etag": "W/\"1\"",
+      "resourceType": "Patient"
+    },
+    "fhir_observation_search": {
+      "status": 200,
+      "total": 6
+    },
+    "interop_endpoint_created": {
+      "status": 201,
+      "id": "761b76b9-6bc5-47fe-bae6-e153c93351ef",
+      "name": "Phase6F Live Verify Endpoint 1795719245"
+    },
+    "terminology_lookup": {
+      "status": 200,
+      "body": {
+        "id": "5ca2d3ad-f651-41a3-95fd-4865548bca1d",
+        "source_system": "MEDIVORA_VITAL",
+        "source_code": "systolic_bp",
+        "source_display": "Systolic Blood Pressure",
+        "target_system": "LOINC",
+        "target_code": "8480-6",
+        "target_display": "Systolic blood pressure",
+        "mapping_status": "MAPPED",
+        "provenance_source": "LOINC_R4_VITAL_SIGNS_PROFILE",
+        "license_notice": "Regenstrief LOINC License Notice \u2014 subset reference only; full LOINC distribution subject to Regenstrief Institute license terms.",
+        "confidence": 1.0,
+        "created_at": "2026-11-26T18:54:05.728879+00:00"
+      }
+    },
+    "fhir_patient_create": {
+      "status": 201,
+      "id": "0d531063-9163-4d43-bc84-a524c109bb35"
+    },
+    "hl7_adt_a01": {
+      "status": 200,
+      "body": {
+        "event_id": "da8804a3-e562-4a6d-8698-7ac2ca1ca8f1",
+        "message_type": "ADT^A01",
+        "external_message_id": "MSG6F-ADT-1795719245",
+        "ack_code": "AA",
+        "ack_payload": "MSH|^~\\&|MEDIVORA|MEDIVORA_CORE|MEDIVORA_SIM|APOLLO_SIM|20261126185405||ACK^A01|ACK-MSG6F-ADT-1795719245|P|2.5\rMSA|AA|MSG6F-ADT-1795719245|Message accepted and processed",
+        "status": "PROCESSED",
+        "validation_errors": [],
+        "mapped_resource_refs": [
+          {
+            "id": "763cd17f-4e63-4b8f-a329-eda6311e6351",
+            "resource_type": "Patient"
+          },
+          {
+            "id": "58d3dd06-2f28-4374-9058-157c9370fd41",
+            "resource_type": "Encounter"
+          }
+        ]
+      }
+    },
+    "hl7_oru_r01": {
+      "status": 200,
+      "body": {
+        "event_id": "5b6eec6b-8b67-42fc-b03d-9a63751b0f25",
+        "message_type": "ORU^R01",
+        "external_message_id": "MSG6F-ORU-1795719245",
+        "ack_code": "AA",
+        "ack_payload": "MSH|^~\\&|MEDIVORA|MEDIVORA_CORE|LAB_SIM|APOLLO_SIM|20261126185405||ACK^R01|ACK-MSG6F-ORU-1795719245|P|2.5\rMSA|AA|MSG6F-ORU-1795719245|Message accepted and processed",
+        "status": "PROCESSED",
+        "validation_errors": [],
+        "mapped_resource_refs": [
+          {
+            "id": "763cd17f-4e63-4b8f-a329-eda6311e6351",
+            "resource_type": "Patient"
+          },
+          {
+            "id": "f398ae84-34b1-40e1-8ac6-012e9d1d9885",
+            "resource_type": "LabOrder"
+          },
+          {
+            "id": "39c82b45-82e3-4f0d-ba8e-7a40a0404dae",
+            "resource_type": "LabResult"
+          }
+        ]
+      }
+    },
+    "hl7_malformed_dlq": {
+      "status": 200,
+      "body": {
+        "event_id": "fce7619a-561c-4271-b818-4216ecd8786a",
+        "message_type": "UNKNOWN",
+        "external_message_id": null,
+        "ack_code": "AR",
+        "ack_payload": "MSH|^~\\&|MEDIVORA|MEDIVORA_CORE|||20261126185405||ACK^A01|ACK-UNKNOWN|P|2.5.1\rMSA|AR|UNKNOWN|Message must begin with a valid MSH segment.\rERR|||207|E|||Message must begin with a valid MSH segment.",
+        "status": "FAILED",
+        "validation_errors": [
+          "Message must begin with a valid MSH segment."
+        ],
+        "mapped_resource_refs": []
+      },
+      "dlq_query_status": 200,
+      "dlq_count": 0
+    },
+    "abdm_assessment": {
+      "status": 200,
+      "mode": null,
+      "boundary": null
+    },
+    "smart_and_rbac_denials": {
+      "patient_hl7_ingest_status": 403,
+      "patient_fhir_write_status": 403
+    },
+    "cross_tenant_rls_isolation": {
+      "org2_user_id": "b8241905-b64a-45b3-ab8a-b4f26ed9660a",
+      "org2_fhir_read_org1_patient_status": 404,
+      "org2_rest_read_org1_patient_status": 404,
+      "org2_fhir_patient_search_total": 0
+    },
+    "predictive_governance": {
+      "evaluation_summary_status": 200,
+      "models_status": 200,
+      "models_count": 1,
+      "eligible_encounters_count": 1,
+      "insufficient_data_abstention_test": {
+        "status": 409,
+        "body": {
+          "detail": "CRITICAL MANIFEST SIGNATURE FAILURE for 30D_UNPLANNED_READMISSION v1.0.0 (c75def1e-8443-4742-8952-8111ea59ddfd)."
+        }
+      }
+    }
+  },
+  "mlops_and_s3_artifact_store": {
+    "transient_s3_verification": {
+      "exit_code": 0,
+      "result": {
+        "downloaded_model": "/tmp/medivora_model_cache_rdfn9w08/medivora-phase6f-models/models/readmission/v1/model.joblib",
+        "downloaded_baseline": "/tmp/medivora_model_cache_rdfn9w08/medivora-phase6f-models/models/readmission/v1/baseline_profile.json",
+        "verified_sha256": "463b654efd5e408b10ba7234c77279be75f48b801dff904d59e47d1c51f4f303",
+        "signature_verified": true
+      }
+    }
+  },
+  "restart_persistence": {
+    "health_ready_after_restart": 200,
+    "endpoint_persisted": true,
+    "fhir_patient_persisted_status": 200,
+    "hl7_event_persisted": true,
+    "endpoints_count_after_restart": 1,
+    "events_count_after_restart": 3
+  },
+  "observed_defects": [],
+  "alembic_version": "c3d4e5f6a7b8"
+}

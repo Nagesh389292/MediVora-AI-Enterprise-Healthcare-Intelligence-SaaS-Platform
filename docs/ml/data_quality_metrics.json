@@ -1,0 +1,138 @@
+{
+  "audit_timestamp": "2026-11-11T06:18:32.466478+00:00",
+  "missingness": {
+    "patients": {
+      "total_rows": 1155,
+      "columns_with_missing_values": {
+        "DEATHDATE": 86.58,
+        "DRIVERS": 17.75,
+        "PASSPORT": 21.99,
+        "PREFIX": 19.65,
+        "SUFFIX": 98.87,
+        "MAIDEN": 74.29,
+        "MARITAL": 31.86,
+        "ZIP": 48.83
+      }
+    },
+    "encounters": {
+      "total_rows": 45275,
+      "columns_with_missing_values": {
+        "REASONCODE": 75.12,
+        "REASONDESCRIPTION": 75.12
+      }
+    },
+    "observations": {
+      "total_rows": 388592,
+      "columns_with_missing_values": {
+        "ENCOUNTER": 7.94,
+        "CATEGORY": 7.94,
+        "UNITS": 37.53
+      }
+    }
+  },
+  "duplicate_observations": {
+    "total_observations_evaluated": 388592,
+    "exact_duplicate_rows": 197,
+    "exact_duplicate_pct": 0.0507
+  },
+  "bmi_segregation": {
+    "physical_bmi": {
+      "record_count": 9503,
+      "units": [
+        "kg/m2"
+      ],
+      "min": 12.9,
+      "max": 43.8,
+      "mean": 25.88,
+      "values_greater_than_70": 0,
+      "values_less_than_10": 0
+    },
+    "percentile_bmi": {
+      "record_count": 2717,
+      "units": [
+        "%"
+      ],
+      "min": 0.1,
+      "max": 100.0,
+      "mean": 59.76
+    },
+    "mixing_contamination_detected": false
+  },
+  "biological_plausibility": {
+    "Systolic Blood Pressure": {
+      "total_records": 11010,
+      "bounds": [
+        50,
+        260
+      ],
+      "unit": "mmHg",
+      "implausible_low_count": 0,
+      "implausible_high_count": 0,
+      "plausibility_pass_rate_pct": 100.0
+    },
+    "Diastolic Blood Pressure": {
+      "total_records": 11004,
+      "bounds": [
+        30,
+        150
+      ],
+      "unit": "mmHg",
+      "implausible_low_count": 0,
+      "implausible_high_count": 0,
+      "plausibility_pass_rate_pct": 100.0
+    },
+    "Heart rate": {
+      "total_records": 10756,
+      "bounds": [
+        30,
+        220
+      ],
+      "unit": "/min",
+      "implausible_low_count": 0,
+      "implausible_high_count": 0,
+      "plausibility_pass_rate_pct": 100.0
+    },
+    "Respiratory rate": {
+      "total_records": 10756,
+      "bounds": [
+        6,
+        60
+      ],
+      "unit": "/min",
+      "implausible_low_count": 0,
+      "implausible_high_count": 0,
+      "plausibility_pass_rate_pct": 100.0
+    },
+    "Body temperature": {
+      "total_records": 1104,
+      "bounds": [
+        32.0,
+        44.0
+      ],
+      "unit": "Cel",
+      "implausible_low_count": 0,
+      "implausible_high_count": 0,
+      "plausibility_pass_rate_pct": 100.0
+    },
+    "Oxygen saturation in Arterial blood": {
+      "total_records": 386,
+      "bounds": [
+        60.0,
+        100.0
+      ],
+      "unit": "%",
+      "implausible_low_count": 0,
+      "implausible_high_count": 0,
+      "plausibility_pass_rate_pct": 100.0
+    }
+  },
+  "longitudinal_sampling_intervals": {
+    "median_days": 371.0,
+    "mean_days": 304.1,
+    "p25_days": 168.0,
+    "p75_days": 371.0,
+    "gaps_less_than_30_days_pct": 6.4,
+    "gaps_between_30_and_365_days_pct": 31.67,
+    "gaps_greater_than_365_days_pct": 61.92
+  }
+}

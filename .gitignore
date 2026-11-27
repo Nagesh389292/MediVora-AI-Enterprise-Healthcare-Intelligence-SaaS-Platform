@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+*.pkl
+*.joblib
+!ml/registry/*/*/model.joblib
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Databases & local files
+*.db
+*.sqlite
+*.sqlite3
+medivora.db
+test_medivora.db
+infrastructure/pgdata/
+infrastructure/backups/*
+!infrastructure/backups/.gitkeep
+infrastructure/*.log
+infrastructure/terraform/**/.terraform/
+*.tfstate*
+
+# Node & Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+playwright-report/
+test-results/
+
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+.env.local-demo
+.local-demo-credentials*
+
+# Test coverage artifacts
+.coverage.*
+coverage_tmp*.json
+
+# IDEs & OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs & MLOps local runs
+*.log
+logs/
+mlruns/
+mlartifacts/
+ml/synthea/

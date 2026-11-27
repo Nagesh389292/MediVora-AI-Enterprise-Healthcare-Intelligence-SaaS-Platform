@@ -1,0 +1,140 @@
+name: Controlled Cloud CD Promotion & Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        type: choice
+        required: true
+        default: staging
+        options:
+          - staging
+          - production
+      backend_image_digest:
+        type: string
+        required: true
+        description: "Immutable backend image ref pinned by @sha256:..."
+      worker_image_digest:
+        type: string
+        required: true
+        description: "Immutable worker image ref pinned by @sha256:..."
+      frontend_image_digest:
+        type: string
+        required: true
+        description: "Immutable frontend image ref pinned by @sha256:..."
+      rollback_backend_task_def:
+        type: string
+        required: false
+        description: "Optional prior ECS task definition ARN/revision for manual rollback"
+
+concurrency:
+  group: deploy-${{ github.event.inputs.target_environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify-signed-digests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@d7d6bc7722e3daa8354c50bcb52f4837da5e9b6a # v3.8.1
+
+      - name: Enforce immutable @sha256 digest references & verify OIDC signatures
+        run: |
+          for img in "${{ inputs.backend_image_digest }}" "${{ inputs.worker_image_digest }}" "${{ inputs.frontend_image_digest }}"; do
+            if [[ "${img}" != *"@sha256:"* ]]; then
+              echo "ERROR: Deployment requires immutable @sha256 digest reference (got: ${img})"
+              exit 1
+            fi
+            cosign verify "${img}" \
+              --certificate-identity-regexp="https://github.com/${{ github.repository }}/.*" \
+              --certificate-oidc-issuer="https://token.actions.githubusercontent.com"
+          done
+
+  deploy-staging:
+    needs: [verify-signed-digests]
+    if: ${{ inputs.target_environment == 'staging' || inputs.target_environment == 'production' }}
+    environment: staging
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Assume AWS OIDC Deployment Role (Staging)
+        uses: aws-actions/configure-aws-credentials@ececac1a45f3b08a01d2dd070d28d111c5fe6722 # v4.1.0
+        with:
+          role-to-assume: ${{ vars.AWS_STAGING_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+
+      - name: Run Alembic Database Migration Gate (Staging)
+        run: |
+          aws ecs run-task \
+            --cluster "${{ vars.STAGING_ECS_CLUSTER }}" \
+            --task-definition "${{ vars.STAGING_MIGRATE_TASK_DEF }}" \
+            --launch-type FARGATE \
+            --network-configuration "${{ vars.STAGING_NETWORK_CONFIG }}"
+
+      - name: Roll out immutable ECS services (Staging)
+        run: |
+          aws ecs update-service --cluster "${{ vars.STAGING_ECS_CLUSTER }}" --service "${{ vars.STAGING_BACKEND_SERVICE }}" --force-new-deployment
+          aws ecs update-service --cluster "${{ vars.STAGING_ECS_CLUSTER }}" --service "${{ vars.STAGING_WORKER_SERVICE }}" --force-new-deployment
+          aws ecs wait services-stable --cluster "${{ vars.STAGING_ECS_CLUSTER }}" --services "${{ vars.STAGING_BACKEND_SERVICE }}" "${{ vars.STAGING_WORKER_SERVICE }}"
+
+  deploy-production:
+    needs: [deploy-staging]
+    if: ${{ inputs.target_environment == 'production' }}
+    environment: production
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Assume AWS OIDC Deployment Role (Production)
+        uses: aws-actions/configure-aws-credentials@ececac1a45f3b08a01d2dd070d28d111c5fe6722 # v4.1.0
+        with:
+          role-to-assume: ${{ vars.AWS_PROD_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+
+      - name: Run Alembic Database Migration Gate (Production)
+        run: |
+          aws ecs run-task \
+            --cluster "${{ vars.PROD_ECS_CLUSTER }}" \
+            --task-definition "${{ vars.PROD_MIGRATE_TASK_DEF }}" \
+            --launch-type FARGATE \
+            --network-configuration "${{ vars.PROD_NETWORK_CONFIG }}"
+
+      - name: Roll out immutable ECS services (Production)
+        run: |
+          aws ecs update-service --cluster "${{ vars.PROD_ECS_CLUSTER }}" --service "${{ vars.PROD_BACKEND_SERVICE }}" --force-new-deployment
+          aws ecs update-service --cluster "${{ vars.PROD_ECS_CLUSTER }}" --service "${{ vars.PROD_WORKER_SERVICE }}" --force-new-deployment
+          aws ecs wait services-stable --cluster "${{ vars.PROD_ECS_CLUSTER }}" --services "${{ vars.PROD_BACKEND_SERVICE }}" "${{ vars.PROD_WORKER_SERVICE }}"
+
+  rollback-production:
+    needs: [deploy-production]
+    if: ${{ failure() && inputs.rollback_backend_task_def != '' }}
+    environment: production
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Assume AWS OIDC Deployment Role for Rollback
+        uses: aws-actions/configure-aws-credentials@ececac1a45f3b08a01d2dd070d28d111c5fe6722 # v4.1.0
+        with:
+          role-to-assume: ${{ vars.AWS_PROD_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+
+      - name: Revert Production ECS Backend Service to Prior Task Definition
+        run: |
+          aws ecs update-service \
+            --cluster "${{ vars.PROD_ECS_CLUSTER }}" \
+            --service "${{ vars.PROD_BACKEND_SERVICE }}" \
+            --task-definition "${{ inputs.rollback_backend_task_def }}"
+          aws ecs wait services-stable \
+            --cluster "${{ vars.PROD_ECS_CLUSTER }}" \
+            --services "${{ vars.PROD_BACKEND_SERVICE }}"

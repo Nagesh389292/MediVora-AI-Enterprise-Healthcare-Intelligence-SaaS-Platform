@@ -1,0 +1,21 @@
+# MediVora AI — STRIDE Application Threat Model (Phase 6C Task 6C.8)
+
+## 1. Scope & Trust Boundaries
+1. **External Untrusted Boundary:** Browser clients, proxy headers (`X-Organization-Id`, `Origin`), OIDC IdP tokens, uploaded/request payloads.
+2. **Application & Reverse-Proxy Boundary:** Nginx security proxy (:8080) -> FastAPI API (:8000) -> Dedicated Async Worker.
+3. **Data & Crypto Boundary:** PostgreSQL (`medivora_app` vs `medivora_deployer`), `auth_governance` schema, KMS/DEK wrapping keys, ML model artifacts (`ml/registry`).
+
+## 2. STRIDE Matrix & Mitigations
+
+| Threat Class | Specific Attack Vector Assessed | Existing / Phase 6C Mitigation | Verification |
+|---|---|---|---|
+| **S — Spoofing** | JWT algorithm confusion (`alg: none` / `HS256` with public key), expired tokens, wrong issuer/audience, forged OIDC tenant claims | `InstitutionalIdPValidator` strictly allowlists `RS256`, `RS384`, `RS512`, `ES256`, `ES384`, checks `iss`/`aud`/`exp`/`iat`/`kid`, verifies MFA (`amr`/`acr`) when enabled, binds `User` from `public.users`, rejects mismatched `custom:organization_id` (`403`) | Tested in `test_phase6c_oidc_and_sessions.py` |
+| **S — Spoofing** | Credential stuffing / token brute force | `HybridRedisAuthRateLimiter` enforces IP burst & per-(IP, email) login lockouts returning HTTP `429` + `Retry-After` | Tested in auth suite + rate limiter |
+| **T — Tampering** | SQL injection, ORM un-scoped parameter tampering, clinical audit log alteration | SQLAlchemy parameterized queries (`reconcile_consent_backfill.py` B608 fixed), Bandit `0` HIGH/MED (`10` LOW across `21,145` LOC), Semgrep `0` security findings (`17` `PartialParsing` JSX/TSX syntax warnings), SHA-256 `AuditLog` hash chain (`verify_tenant_audit_chain`) | Bandit, Semgrep, `test_break_glass_audit_chain_kms_rotation_and_privacy_export` |
+| **T — Tampering** | Model artifact tampering / unapproved ML promotion / governance bypass | SHA-256 verification on load (`loader.py`), dual-clinician + dual-admin cryptographic triggers (`auth_governance`), `medivora_app` blocked from `auth_governance.signing_keys` & direct `ml_model_approvals` inserts | Verified in `tests_phase5/` |
+| **R — Repudiation** | Clinician denies emergency record access or denies PHI export | `BreakGlassAccessGrant` requires >=15-char clinical justification, expires <=240m, blocks self-review (`403`), logs tamper-evident `BREAK_GLASS_GRANTED` & `EXPORT_PATIENT_DATA` | Verified in `test_phase6c_kms_and_privacy.py` |
+| **I — Information Disclosure** | Cross-tenant IDOR (`patient_id`, `encounter_id`, `lab_order_id`, `instruction_id`, `estimate_id`, predictive summary, spoofed `X-Organization-Id`) | All routes derive tenant strictly from DB-backed `current_user.organization_id`, explicit cross-org guards (`403`/`404`), PostgreSQL RLS (`tenant_isolation_policy` on 10 tables) | Verified in `test_phase6c_tenant_isolation_and_rls.py` (2 independent hospitals + PG `:5433`) |
+| **I — Information Disclosure** | Connection pool tenant leakage / plaintext PHI or JWTs in logs | Transaction-scoped `set_config('app.current_organization_id', ..., true)` reset in `get_db()` cleanup; `SensitiveLogRedactionFilter` scrubs Bearer tokens, passwords, DSNs, SSNs | Verified in `database.py`, `kms_secrets.py`, `test_sensitive_log_redaction_filter` |
+| **I — Information Disclosure** | Cross-origin / clickjacking / XSS via HTTP headers | Hardened Nginx CSP (`default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`), `X-Frame-Options`, `X-Content-Type-Options`, COOP, CORP | Verified via OWASP ZAP (`FAIL-NEW: 0`, `PASS: 63`, `WARN-NEW: 5`) |
+| **D — Denial of Service** | DB pool exhaustion, container privilege escalation, CSRF/SSRF | Tuned SQLAlchemy pool bounds, `cap_drop: ALL`, `read_only: true`, non-root UID `10001`/`101`, `oidc` URL scheme allowlist (`http`/`https`), KMS/WAFv2/SQS DLQ alerts defined in Terraform (unprovisioned in AWS) | Verified in Compose + ZAP + offline Terraform validation |
+| **E — Elevation of Privilege** | Patient/Caregiver or Lab Tech accessing Sentinel, predictive AI, or clinician approval endpoints; stolen refresh token replay | Role-dependency matrix (`require_roles`), refresh token family reuse detection revoking `session_revoked_after` (`401`), `POST /auth/logout-all` | Tested in Phase 1–6C E2E & unit tests |

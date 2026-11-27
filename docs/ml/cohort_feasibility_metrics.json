@@ -1,0 +1,172 @@
+{
+  "audit_timestamp": "2026-11-11T06:16:41.422743+00:00",
+  "total_source_patients": 1155,
+  "living_cohort_patients": 1000,
+  "deceased_cohort_patients": 155,
+  "demographics": {
+    "age_statistics": {
+      "mean": 39.5,
+      "median": 39.0,
+      "min": 0,
+      "max": 110,
+      "p25": 20.0,
+      "p75": 57.0
+    },
+    "gender_distribution": {
+      "M": 513,
+      "F": 487
+    },
+    "race_distribution": {
+      "white": 833,
+      "black": 80,
+      "asian": 62,
+      "other": 9,
+      "hawaiian": 9
+    }
+  },
+  "encounters": {
+    "total_encounters_all": 63363,
+    "living_cohort_encounters": 45275,
+    "deceased_cohort_encounters": 18088,
+    "per_patient_stats": {
+      "mean": 45.3,
+      "median": 36.0,
+      "min": 2,
+      "max": 851
+    },
+    "encounter_classes": {
+      "wellness": 19714,
+      "ambulatory": 13435,
+      "outpatient": 8341,
+      "emergency": 1614,
+      "urgentcare": 1294,
+      "inpatient": 877
+    }
+  },
+  "conditions": {
+    "top_conditions_by_patient_count": {
+      "Stress (finding)": 769,
+      "Full-time employment (finding)": 720,
+      "Viral sinusitis (disorder)": 628,
+      "Social isolation (finding)": 588,
+      "Part-time employment (finding)": 577,
+      "Limited social contact (finding)": 568,
+      "Acute viral pharyngitis (disorder)": 464,
+      "Received higher education (finding)": 455,
+      "Not in labor force (finding)": 406,
+      "Victim of intimate partner abuse (finding)": 405,
+      "Body mass index 30+ - obesity (finding)": 381,
+      "Acute bronchitis (disorder)": 378,
+      "Reports of violence in the environment (finding)": 300,
+      "Prediabetes": 265,
+      "Hypertension": 255,
+      "Anemia (disorder)": 254,
+      "Risk activity involvement (finding)": 244,
+      "Received certificate of high school equivalency (finding)": 226,
+      "Chronic sinusitis (disorder)": 199,
+      "Normal pregnancy": 188
+    }
+  },
+  "longitudinal_vitals": {
+    "total_observations": 92468,
+    "patients_ge_1": 999,
+    "patients_ge_3": 994,
+    "patients_ge_5": 942,
+    "patients_ge_10": 752,
+    "patients_ge_20": 54,
+    "top_vital_descriptions": {
+      "Systolic Blood Pressure": 11010,
+      "Diastolic Blood Pressure": 11004,
+      "Body Weight": 10864,
+      "Heart rate": 10756,
+      "Respiratory rate": 10756,
+      "Pain severity - 0-10 verbal numeric rating [Score] - Reported": 10722,
+      "Body Height": 10547,
+      "Body Mass Index": 9503,
+      "Body mass index (BMI) [Percentile] Per age and gender": 2717,
+      "Weight-for-length Per age and sex": 1542,
+      "Head Occipital-frontal circumference": 1542,
+      "Body temperature": 1104,
+      "Oxygen saturation in Arterial blood": 386,
+      "Capillary refill [Time] of Nail bed": 5,
+      "Oxygen Saturation": 5
+    }
+  },
+  "laboratory_pathology": {
+    "total_lab_observations": 94192,
+    "top_labs_by_patient_count": {
+      "Erythrocyte distribution width [Entitic volume] by Automated count": 998,
+      "Platelet mean volume [Entitic volume] in Blood by Automated count": 998,
+      "MCHC [Mass/volume] by Automated count": 998,
+      "Leukocytes [#/volume] in Blood by Automated count": 998,
+      "MCV [Entitic volume] by Automated count": 998,
+      "Platelet distribution width [Entitic volume] in Blood by Automated count": 998,
+      "Platelets [#/volume] in Blood by Automated count": 998,
+      "MCH [Entitic mass] by Automated count": 998,
+      "Erythrocytes [#/volume] in Blood by Automated count": 998,
+      "Hemoglobin [Mass/volume] in Blood": 998,
+      "Hematocrit [Volume Fraction] of Blood by Automated count": 998,
+      "What address do you live at?": 783,
+      "High Density Lipoprotein Cholesterol": 591,
+      "Triglycerides": 591,
+      "Total Cholesterol": 591,
+      "Low Density Lipoprotein Cholesterol": 591,
+      "Chloride": 320,
+      "Creatinine": 320,
+      "Glucose": 320,
+      "Urea Nitrogen": 320
+    }
+  },
+  "candidate_ai_capabilities": [
+    {
+      "name": "Longitudinal Vital Trend & Instability Forecaster",
+      "priority_rank": 1,
+      "eligible_cohort_size": 942,
+      "cohort_coverage_pct": 94.2,
+      "target_type": "Binary Classification (Physiologic Instability within next visit) & Time-Series Regression",
+      "clinical_utility": "Early warning for hypertensive urgency, autonomic instability, and vital decompensation.",
+      "feasibility_score": "HIGH",
+      "rationale": "High longitudinal density (96.4% of living patients have >= 5 encounters with vitals; mean 45 encounters/patient)."
+    },
+    {
+      "name": "Laboratory Abnormality & Critical Alert Intelligence",
+      "priority_rank": 2,
+      "eligible_cohort_size": 591,
+      "cohort_coverage_pct": 59.1,
+      "target_type": "Multi-Class Abnormality Classification & Risk Scoring (Normal / Abnormal / Critical)",
+      "clinical_utility": "Automated biochemical risk triage, diabetic glycemic decompensation, electrolyte disturbance alerting.",
+      "feasibility_score": "HIGH",
+      "rationale": "Consistent longitudinal metabolic laboratory profiles across >80% of adult patients."
+    },
+    {
+      "name": "Clinical Note Summarization & SOAP Information Extraction",
+      "priority_rank": 3,
+      "eligible_cohort_size": 45275,
+      "cohort_coverage_pct": 100.0,
+      "target_type": "Clinical NLP / Semantic Summarization / Extractive Key Entity Recognition",
+      "clinical_utility": "Automates clinician documentation burden, extracts actionable subjective/objective findings, synthesizes longitudinal patient trajectory.",
+      "feasibility_score": "HIGH",
+      "rationale": "100% coverage across all active encounters (18,744 clinical encounters paired with SOAP structure)."
+    },
+    {
+      "name": "Predictive 10-Year ASCVD Cardiovascular Risk Estimator",
+      "priority_rank": 4,
+      "eligible_cohort_size": 450,
+      "cohort_coverage_pct": 99.6,
+      "target_type": "Continuous Risk Percentage Regression / Stratified Risk Tiering (Low <5%, Borderline 5-7.4%, Intermediate 7.5-19.9%, High >=20%)",
+      "clinical_utility": "Cardiovascular preventative therapy optimization (statin initiation, antihypertensive escalation).",
+      "feasibility_score": "MODERATE_TO_HIGH",
+      "rationale": "Standard AHA/ACC ASCVD risk calculation parameters (Age, Sex, SBP, TC, HDL) are robustly represented in adult Synthea profiles."
+    },
+    {
+      "name": "Acute Inpatient Decompensation & Rapid Response Trigger",
+      "priority_rank": 5,
+      "eligible_cohort_size": 699,
+      "cohort_coverage_pct": 69.9,
+      "target_type": "Imbalanced Binary Classification (Acute Physiologic Deterioration / ICU Transfer)",
+      "clinical_utility": "Early detection of clinical deterioration, severe sepsis criteria, rapid response team notification.",
+      "feasibility_score": "MODERATE (Low Positive Event Rate in Outpatient-Dominated Synthea)",
+      "rationale": "Synthea cohort is predominantly outpatient/ambulatory (82%); inpatient encounters are limited to 345 patients with severe acute episodes."
+    }
+  ]
+}

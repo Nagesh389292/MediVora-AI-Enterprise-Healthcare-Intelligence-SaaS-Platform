@@ -1,0 +1,23 @@
+title = "MediVora AI Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclude third-party vendor caches, generated synthetic Synthea bundles, and scanner report artifacts"
+paths = [
+  '''frontend/node_modules/''',
+  '''frontend/dist/''',
+  '''frontend/playwright-report/''',
+  '''frontend/test-results/''',
+  '''infrastructure/pgdata/''',
+  '''infrastructure/backups/''',
+  '''infrastructure/terraform/.*/\.terraform/''',
+  '''ml/synthea/''',
+  '''\.mypy_cache/''',
+  '''\.pytest_cache/''',
+  '''\.ruff_cache/''',
+  '''docs/deployment/reports/''',
+  '''backend/sbom\.cdx\.json$''',
+  '''frontend/sbom\.cdx\.json$''',
+]

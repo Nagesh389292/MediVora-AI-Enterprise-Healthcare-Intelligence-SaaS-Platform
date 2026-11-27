@@ -1,0 +1,133 @@
+{
+  "Influenza": {
+    "medicines": [
+      {
+        "drug_name": "Oseltamivir",
+        "brand": "Tamiflu",
+        "strength": "75mg",
+        "frequency": "Twice daily for 5 days",
+        "category": "Antiviral"
+      },
+      {
+        "drug_name": "Acetaminophen",
+        "brand": "Tylenol",
+        "strength": "500mg",
+        "frequency": "Every 6 hours as needed for fever",
+        "category": "Antipyretic / Analgesic"
+      },
+      {
+        "drug_name": "Ibuprofen",
+        "brand": "Advil",
+        "strength": "400mg",
+        "frequency": "Every 8 hours with food",
+        "category": "NSAID"
+      }
+    ],
+    "advice": [
+      "Get 8-10 hours of restorative bed rest.",
+      "Maintain fluid intake of 2-3 liters daily.",
+      "Isolate for 5-7 days or until 24 hours fever-free without medication.",
+      "Monitor body temperature and SpO2 levels twice daily."
+    ]
+  },
+  "Asthma": {
+    "medicines": [
+      {
+        "drug_name": "Albuterol Inhaler",
+        "brand": "Ventolin",
+        "strength": "90mcg/puff",
+        "frequency": "2 puffs every 4-6 hours as needed",
+        "category": "Beta-2 Agonist Bronchodilator"
+      },
+      {
+        "drug_name": "Fluticasone Inhaler",
+        "brand": "Flovent",
+        "strength": "110mcg",
+        "frequency": "2 puffs twice daily",
+        "category": "Inhaled Corticosteroid"
+      },
+      {
+        "drug_name": "Montelukast",
+        "brand": "Singulair",
+        "strength": "10mg",
+        "frequency": "Once daily at bedtime",
+        "category": "Leukotriene Receptor Antagonist"
+      }
+    ],
+    "advice": [
+      "Avoid environmental triggers: cold air, smoke, pollen, pet dander.",
+      "Perform peak flow meter tracking morning and evening.",
+      "Ensure emergency rescue inhaler is carried at all times."
+    ]
+  },
+  "Diabetes": {
+    "medicines": [
+      {
+        "drug_name": "Metformin",
+        "brand": "Glucophage",
+        "strength": "500mg",
+        "frequency": "Twice daily with meals",
+        "category": "Biguanide Antidiabetic"
+      },
+      {
+        "drug_name": "Glimepiride",
+        "brand": "Amaryl",
+        "strength": "1mg",
+        "frequency": "Once daily with breakfast",
+        "category": "Sulfonylurea"
+      }
+    ],
+    "advice": [
+      "Follow low-glycemic, high-fiber dietary plan.",
+      "Engage in 30 minutes of moderate aerobic activity daily.",
+      "Perform daily foot examinations for microvascular lesions.",
+      "Test blood glucose fasting and 2-hours postprandial."
+    ]
+  },
+  "Hypertension": {
+    "medicines": [
+      {
+        "drug_name": "Lisinopril",
+        "brand": "Prinivil",
+        "strength": "10mg",
+        "frequency": "Once daily in the morning",
+        "category": "ACE Inhibitor"
+      },
+      {
+        "drug_name": "Amlodipine",
+        "brand": "Norvasc",
+        "strength": "5mg",
+        "frequency": "Once daily",
+        "category": "Calcium Channel Blocker"
+      }
+    ],
+    "advice": [
+      "Adopt DASH diet with sodium restriction (< 1500mg/day).",
+      "Record resting blood pressure morning and evening.",
+      "Practice stress reduction techniques (mindfulness, breathing)."
+    ]
+  },
+  "Pneumonia": {
+    "medicines": [
+      {
+        "drug_name": "Amoxicillin-Clavulanate",
+        "brand": "Augmentin",
+        "strength": "625mg",
+        "frequency": "Three times daily for 7-10 days",
+        "category": "Antibiotic"
+      },
+      {
+        "drug_name": "Azithromycin",
+        "brand": "Zithromax",
+        "strength": "500mg",
+        "frequency": "Once daily for 5 days",
+        "category": "Macrolide Antibiotic"
+      }
+    ],
+    "advice": [
+      "Complete full prescribed antibiotic course without interruption.",
+      "Monitor respiratory rate and pulse oximetry continuously.",
+      "Seek immediate emergency care if cyanosis or severe dyspnea occurs."
+    ]
+  }
+}

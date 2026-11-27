@@ -1,0 +1,59 @@
+name: Main Integration & Security Gates
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backend-full:
+    uses: ./.github/workflows/_reusable-backend-qa.yml
+    with:
+      run_full_suite: true
+      coverage_threshold: 85
+
+  frontend-full:
+    uses: ./.github/workflows/_reusable-frontend-qa.yml
+    with:
+      run_playwright: true
+      max_warnings: 0
+
+  security-full:
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/_reusable-security-scan.yml
+    with:
+      scan_scope: full
+
+  containers-verify:
+    needs: [backend-full, frontend-full, security-full]
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image_name: backend
+            dockerfile: infrastructure/docker/backend.Dockerfile
+          - image_name: worker
+            dockerfile: infrastructure/docker/worker.Dockerfile
+          - image_name: frontend
+            dockerfile: infrastructure/docker/frontend.Dockerfile
+    uses: ./.github/workflows/_reusable-container-build-sign.yml
+    with:
+      image_name: ${{ matrix.image_name }}
+      dockerfile: ${{ matrix.dockerfile }}
+      image_tag: main-${{ github.sha }}
+      push: false
+      sign: false
