@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediVora AI — 3D Enterprise Architecture (v1.8.0-ui.1)</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --teal: #0d9488;
+      --teal-light: #2dd4bf;
+      --blue: #2563eb;
+      --blue-light: #60a5fa;
+      --amber: #f59e0b;
+      --slate: #94a3b8;
+      --bg: #070d19;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 15%, #112240 0%, #070d19 55%, #04070e 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 28px 36px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      max-width: 1520px;
+      margin: 0 auto 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      padding-bottom: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 8px 24px rgba(13, 148, 136, 0.35);
+    }
+    .title { max-width: 680px; }
+    .title h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .title p {
+      font-size: 13px;
+      color: var(--slate);
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+    .pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+    .pill.teal {
+      border-color: rgba(45, 212, 191, 0.45);
+      color: #5eead4;
+      background: rgba(13, 148, 136, 0.14);
+    }
+    .pill.amber {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .controls {
+      max-width: 1520px;
+      margin: 0 auto 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .controls button {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .controls button.active {
+      background: #0d9488;
+      border-color: #14b8a6;
+      color: #ffffff;
+    }
+    .stage-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 24px;
+      align-items: start;
+    }
+    .canvas-card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    svg#arch3d {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .sidebar-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .side-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .side-box h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #5eead4;
+      margin-bottom: 10px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      color: #cbd5e1;
+    }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-val {
+      font-weight: 700;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .footer-note {
+      max-width: 1520px;
+      margin: 12px auto 0;
+      font-size: 11px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+    }
+    @media print { .controls { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="logo-badge">M</div>
+      <div class="title">
+        <h1>MediVora AI — 3D Layered System Architecture</h1>
+        <p>Enterprise Clinical Decision Support, Multi-Tenant SaaS &amp; Containerized Runtime Topology (v1.8.0-ui.1)</p>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill teal">297 Backend Tests · 91.58% Coverage</span>
+      <span class="pill teal">53 Playwright E2E · 0 ESLint</span>
+      <span class="pill">0 CRITICAL CVEs (3 Images)</span>
+      <span class="pill amber">SYNTHETIC_WORKFLOW_VALIDATION_ONLY · ₹0 AWS Spend</span>
+    </div>
+  </div>
+
+  <div class="controls" id="uiControls">
+    <button class="active" onclick="setLayer('all', this)">All Layers (3D Stack)</button>
+    <button onclick="setLayer('edge', this)">L1 Edge &amp; UI</button>
+    <button onclick="setLayer('core', this)">L2 FastAPI Monolith</button>
+    <button onclick="setLayer('data', this)">L3 Data, RLS &amp; Async</button>
+    <button onclick="setLayer('ops', this)">L4 MLOps, Observability &amp; Cloud Blueprint</button>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="canvas-card">
+      <svg id="arch3d" viewBox="0 0 1160 800" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="slabEdge" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f3f4c"/>
+            <stop offset="100%" stop-color="#0a2538"/>
+          </linearGradient>
+          <linearGradient id="slabCore" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#142d55"/>
+            <stop offset="100%" stop-color="#0d1b36"/>
+          </linearGradient>
+          <linearGradient id="slabData" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#132a2e"/>
+            <stop offset="100%" stop-color="#0b1824"/>
+          </linearGradient>
+          <linearGradient id="slabOps" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1f2438"/>
+            <stop offset="100%" stop-color="#111626"/>
+          </linearGradient>
+          <filter id="glowTeal" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          </filter>
+          <marker id="arrowTeal" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+          </marker>
+          <marker id="arrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+          </marker>
+          <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+          </marker>
+        </defs>
+
+        <!-- Isometric Grid Backdrop -->
+        <g opacity="0.16" stroke="#475569" stroke-width="0.7">
+          <line x1="80" y1="150" x2="1080" y2="150"/>
+          <line x1="80" y1="340" x2="1080" y2="340"/>
+          <line x1="80" y1="530" x2="1080" y2="530"/>
+          <line x1="80" y1="710" x2="1080" y2="710"/>
+        </g>
+
+        <!-- Vertical 3D Network Depth Pillar Label -->
+        <g>
+          <rect x="26" y="46" width="16" height="696" rx="8" fill="rgba(13,148,136,0.16)" stroke="#0d9488" stroke-width="1"/>
+          <text x="34" y="395" fill="#5eead4" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 34 395)" letter-spacing="2">MEDIVORA_INTERNAL DOCKER BRIDGE · NON-ROOT · READ_ONLY</text>
+        </g>
+
+        <!-- ==================== LAYER 4 (BOTTOM): MLOps, Observability & Deferred Cloud ==================== -->
+        <g id="layer-ops" class="arch-layer">
+          <!-- 3D Extruded Slab -->
+          <polygon points="110,605 1030,605 1095,650 175,650" fill="url(#slabOps)" stroke="#64748b" stroke-width="1.4" stroke-dasharray="6 4"/>
+          <polygon points="175,650 1095,650 1095,668 175,668" fill="#0d1220" stroke="#475569" stroke-width="1"/>
+          <polygon points="110,605 175,650 175,668 110,623" fill="#0a0e1a" stroke="#475569" stroke-width="1"/>
+          <text x="128" y="596" fill="#cbd5e1" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 4 · OPTIONAL MLOPS / OBSERVABILITY PROFILES &amp; UNPROVISIONED CLOUD BLUEPRINT</text>
+
+          <!-- 3D Cards on Layer 4 -->
+          <g transform="translate(145, 613)">
+            <rect x="0" y="0" width="235" height="44" rx="8" fill="#1e293b" stroke="#60a5fa" stroke-width="1.2"/>
+            <text x="12" y="18" fill="#93c5fd" font-size="12" font-weight="700">MLflow 3.18 (--Mode ai)</text>
+            <text x="12" y="34" fill="#cbd5e1" font-size="10">Internal :5000 · Experiment &amp; Artifact Bridge</text>
+          </g>
+          <g transform="translate(405, 613)">
+            <rect x="0" y="0" width="275" height="44" rx="8" fill="#1e293b" stroke="#2dd4bf" stroke-width="1.2"/>
+            <text x="12" y="18" fill="#5eead4" font-size="12" font-weight="700">Prometheus + Grafana (--Mode enterprise)</text>
+            <text x="12" y="34" fill="#cbd5e1" font-size="10">/metrics Scraper · 3 Dashboards (22 Panels) · :3001</text>
+          </g>
+          <g transform="translate(705, 613)">
+            <rect x="0" y="0" width="350" height="44" rx="8" fill="#171e30" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="5 3"/>
+            <text x="12" y="18" fill="#fcd34d" font-size="12" font-weight="700">AWS Terraform Blueprint (12 Modules · DEFERRED)</text>
+            <text x="12" y="34" fill="#cbd5e1" font-size="10">VPC, ECS Fargate, RDS, KMS, WAF, CloudFront · ₹0 Spend</text>
+          </g>
+        </g>
+
+        <!-- ==================== LAYER 3: DATA, ISOLATION & ASYNC WORKER ==================== -->
+        <g id="layer-data" class="arch-layer">
+          <!-- 3D Extruded Slab -->
+          <polygon points="100,440 1030,440 1105,510 175,510" fill="url(#slabData)" stroke="#14b8a6" stroke-width="1.6"/>
+          <polygon points="175,510 1105,510 1105,534 175,534" fill="#071e22" stroke="#0d9488" stroke-width="1.2"/>
+          <polygon points="100,440 175,510 175,534 100,464" fill="#051619" stroke="#0d9488" stroke-width="1.2"/>
+          <text x="118" y="430" fill="#5eead4" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 3 · PERSISTENCE, ROW-LEVEL SECURITY &amp; ASYNC WORKER PLANE</text>
+
+          <!-- PostgreSQL 3D Cylinder Box -->
+          <g transform="translate(145, 452)">
+            <rect x="0" y="0" width="355" height="68" rx="9" fill="#0f292e" stroke="#2dd4bf" stroke-width="1.5"/>
+            <rect x="0" y="0" width="8" height="68" rx="3" fill="#0d9488"/>
+            <text x="18" y="20" fill="#ffffff" font-size="13" font-weight="700">PostgreSQL 16 / 17.4 (medivora_app, NOBYPASSRLS)</text>
+            <text x="18" y="37" fill="#99f6e4" font-size="10">25+ RLS Tables (10 Core · 6 FORCE Interop · 9 Phase 7 SaaS)</text>
+            <text x="18" y="54" fill="#cbd5e1" font-size="9.5">SHA-256 Audit Chain · Alembic e1f2a3b4c5d6 · AES-256-GCM</text>
+          </g>
+
+          <!-- Redis 7 -->
+          <g transform="translate(520, 452)">
+            <rect x="0" y="0" width="215" height="68" rx="9" fill="#122138" stroke="#60a5fa" stroke-width="1.4"/>
+            <rect x="0" y="0" width="8" height="68" rx="3" fill="#2563eb"/>
+            <text x="18" y="20" fill="#ffffff" font-size="13" font-weight="700">Redis 7 Alpine (AOF)</text>
+            <text x="18" y="37" fill="#bfdbfe" font-size="10.5">JWT Revocation Store</text>
+            <text x="18" y="54" fill="#cbd5e1" font-size="10">Rate Limiting &amp; BoundedTenantCache</text>
+          </g>
+
+          <!-- Worker + ML Registry -->
+          <g transform="translate(760, 452)">
+            <rect x="0" y="0" width="300" height="68" rx="9" fill="#132238" stroke="#38bdf8" stroke-width="1.4"/>
+            <rect x="0" y="0" width="8" height="68" rx="3" fill="#0284c7"/>
+            <text x="18" y="20" fill="#ffffff" font-size="13" font-weight="700">medivora-worker:1.7.0-dev + ml/registry/</text>
+            <text x="18" y="37" fill="#bae6fd" font-size="10.5">MLOpsDriftWorker (PSI/ECE) · Notification Runner</text>
+            <text x="18" y="54" fill="#cbd5e1" font-size="10">HMAC-SHA256 Signed XGBoost v1.1.0 Artifacts</text>
+          </g>
+        </g>
+
+        <!-- ==================== LAYER 2: APPLICATION & DOMAIN CONTROL PLANE ==================== -->
+        <g id="layer-core" class="arch-layer">
+          <!-- 3D Extruded Slab -->
+          <polygon points="90,235 1030,235 1115,345 175,345" fill="url(#slabCore)" stroke="#3b82f6" stroke-width="1.8"/>
+          <polygon points="175,345 1115,345 1115,373 175,373" fill="#09152b" stroke="#2563eb" stroke-width="1.2"/>
+          <polygon points="90,235 175,345 175,373 90,263" fill="#071022" stroke="#2563eb" stroke-width="1.2"/>
+          <text x="108" y="225" fill="#93c5fd" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 2 · FASTAPI MODULAR MONOLITH (medivora-backend:1.7.0-dev · :8000 INTERNAL · UID 10001)</text>
+
+          <!-- Auth & RLS Gate Banner -->
+          <g transform="translate(145, 245)">
+            <rect x="0" y="0" width="915" height="28" rx="6" fill="rgba(37,99,235,0.22)" stroke="#60a5fa" stroke-width="1"/>
+            <text x="457" y="18" fill="#dbeafe" font-size="11" font-weight="700" text-anchor="middle">Security Gate: Argon2id + JWT/SMART OIDC + RBAC + set_config('app.current_organization_id', org_id, true) + PHI Log Redaction</text>
+          </g>
+
+          <!-- 4 Domain Cubes -->
+          <g transform="translate(145, 282)">
+            <rect x="0" y="0" width="215" height="74" rx="9" fill="#0f233a" stroke="#2dd4bf" stroke-width="1.4"/>
+            <text x="12" y="20" fill="#5eead4" font-size="12.5" font-weight="700">Clinical EHR &amp; Sentinel</text>
+            <text x="12" y="37" fill="#e2e8f0" font-size="10">Patients, Encounters, Labs, Vitals</text>
+            <text x="12" y="52" fill="#e2e8f0" font-size="10">300-Bed Operations (11 Depts)</text>
+            <text x="12" y="66" fill="#94a3b8" font-size="9.5">Care Companion + Break-Glass Grants</text>
+          </g>
+
+          <g transform="translate(378, 282)">
+            <rect x="0" y="0" width="215" height="74" rx="9" fill="#112244" stroke="#60a5fa" stroke-width="1.4"/>
+            <text x="12" y="20" fill="#93c5fd" font-size="12.5" font-weight="700">Predictive AI &amp; Governance</text>
+            <text x="12" y="37" fill="#e2e8f0" font-size="10">16-Feature Contract (feat-v1.0.0)</text>
+            <text x="12" y="52" fill="#e2e8f0" font-size="10">SHAP Explainability + Shadow Mode</text>
+            <text x="12" y="66" fill="#94a3b8" font-size="9.5">Abstention (&lt;0.50) + Human Review</text>
+          </g>
+
+          <g transform="translate(611, 282)">
+            <rect x="0" y="0" width="215" height="74" rx="9" fill="#132240" stroke="#38bdf8" stroke-width="1.4"/>
+            <text x="12" y="20" fill="#7dd3fc" font-size="12.5" font-weight="700">FHIR R4 &amp; HL7 v2 Hub</text>
+            <text x="12" y="37" fill="#e2e8f0" font-size="10">15 FHIR R4 Resource Projections</text>
+            <text x="12" y="52" fill="#e2e8f0" font-size="10">HL7 ER7 Parser + MSH-10 DLQ Replay</text>
+            <text x="12" y="66" fill="#94a3b8" font-size="9.5">LOINC/SNOMED · ABDM Synthetic</text>
+          </g>
+
+          <g transform="translate(844, 282)">
+            <rect x="0" y="0" width="216" height="74" rx="9" fill="#19213c" stroke="#a78bfa" stroke-width="1.4"/>
+            <text x="12" y="20" fill="#ddd6fe" font-size="12.5" font-weight="700">SaaS Control Plane</text>
+            <text x="12" y="37" fill="#e2e8f0" font-size="10">Tenant Onboarding &amp; Subscriptions</text>
+            <text x="12" y="52" fill="#e2e8f0" font-size="10">Safety Fail-Open / Commercial Closed</text>
+            <text x="12" y="66" fill="#94a3b8" font-size="9.5">Quotas + HMAC Webhook + Dual Offboard</text>
+          </g>
+        </g>
+
+        <!-- ==================== LAYER 1 (TOP): EDGE & PRESENTATION ==================== -->
+        <g id="layer-edge" class="arch-layer">
+          <!-- 3D Extruded Slab -->
+          <polygon points="105,65 1020,65 1095,148 180,148" fill="url(#slabEdge)" stroke="#2dd4bf" stroke-width="1.8"/>
+          <polygon points="180,148 1095,148 1095,170 180,170" fill="#092d36" stroke="#0d9488" stroke-width="1.2"/>
+          <polygon points="105,65 180,148 180,170 105,87" fill="#062129" stroke="#0d9488" stroke-width="1.2"/>
+          <text x="122" y="56" fill="#5eead4" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 1 · PRESENTATION &amp; EDGE PROXY (medivora-frontend:1.8.0-ui.1 · ALPINE 3.23.4 · 0 CVEs)</text>
+
+          <!-- React SPA Card -->
+          <g transform="translate(155, 76)">
+            <rect x="0" y="0" width="445" height="68" rx="9" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.5"/>
+            <text x="16" y="21" fill="#ffffff" font-size="13" font-weight="700">React 18 + TypeScript + Vite SPA (27 Routes)</text>
+            <text x="16" y="39" fill="#99f6e4" font-size="10.5">Midnight Navy / Clinical Teal Design System · Light &amp; Dark Themes</text>
+            <text x="16" y="56" fill="#cbd5e1" font-size="10">5 SHA-384 SRI Hashes · Collapsible Shell · 12.25 kB Gzip Entry Chunk</text>
+          </g>
+
+          <!-- Nginx Edge Card -->
+          <g transform="translate(635, 76)">
+            <rect x="0" y="0" width="415" height="68" rx="9" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5"/>
+            <text x="16" y="21" fill="#ffffff" font-size="13" font-weight="700">Nginx Unprivileged Edge Proxy (127.0.0.1:8080)</text>
+            <text x="16" y="39" fill="#bfdbfe" font-size="10.5">Loopback-Only Ingress · Strict CSP &amp; Security Headers</text>
+            <text x="16" y="56" fill="#cbd5e1" font-size="10">/api/* &amp; /metrics Reverse Proxy → FastAPI (:8000)</text>
+          </g>
+        </g>
+
+        <!-- ==================== 3D VERTICAL INTER-LAYER CONDUITS ==================== -->
+        <g id="conduits">
+          <!-- L1 -> L2 -->
+          <line x1="840" y1="170" x2="840" y2="235" stroke="#2dd4bf" stroke-width="2.4" marker-end="url(#arrowTeal)" filter="url(#glowTeal)"/>
+          <rect x="850" y="186" width="142" height="22" rx="4" fill="#070d19" stroke="#0d9488" stroke-width="0.9"/>
+          <text x="921" y="201" fill="#5eead4" font-size="10" font-weight="600" text-anchor="middle">HTTP Proxy /api/v1/*</text>
+
+          <!-- L2 -> L3 Postgres -->
+          <line x1="320" y1="373" x2="320" y2="440" stroke="#2dd4bf" stroke-width="2.4" marker-end="url(#arrowTeal)"/>
+          <rect x="330" y="392" width="160" height="22" rx="4" fill="#070d19" stroke="#0d9488" stroke-width="0.9"/>
+          <text x="410" y="407" fill="#5eead4" font-size="10" font-weight="600" text-anchor="middle">asyncpg + Tenant RLS</text>
+
+          <!-- L2 -> L3 Redis -->
+          <line x1="625" y1="373" x2="625" y2="440" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+          <rect x="634" y="392" width="112" height="22" rx="4" fill="#070d19" stroke="#2563eb" stroke-width="0.9"/>
+          <text x="690" y="407" fill="#93c5fd" font-size="10" font-weight="600" text-anchor="middle">JWT / Cache</text>
+
+          <!-- L2 -> L3 Worker/Registry -->
+          <line x1="910" y1="373" x2="910" y2="440" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+          <rect x="920" y="392" width="136" height="22" rx="4" fill="#070d19" stroke="#2563eb" stroke-width="0.9"/>
+          <text x="988" y="407" fill="#93c5fd" font-size="10" font-weight="600" text-anchor="middle">HMAC ML Artifacts</text>
+
+          <!-- L3 -> L4 MLflow & Prom -->
+          <line x1="262" y1="534" x2="262" y2="605" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrowBlue)"/>
+          <line x1="542" y1="534" x2="542" y2="605" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrowTeal)"/>
+          <line x1="880" y1="534" x2="880" y2="605" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrowAmber)"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Side Metrics & Legend -->
+    <div class="sidebar-panel">
+      <div class="side-box">
+        <h3>Container &amp; Runtime Footprint</h3>
+        <div class="metric-row"><span>Standard Mode RAM</span><span class="metric-val">~750.7 MiB (29.9s)</span></div>
+        <div class="metric-row"><span>AI Mode (+MLflow)</span><span class="metric-val">~1.91 GiB (30.6s)</span></div>
+        <div class="metric-row"><span>Enterprise Mode</span><span class="metric-val">~2.25 GiB (59.3s)</span></div>
+        <div class="metric-row"><span>Frontend Container</span><span class="metric-val">1.8.0-ui.1 (0 CVEs)</span></div>
+        <div class="metric-row"><span>Backend &amp; Worker</span><span class="metric-val">1.7.0-dev (0 CRIT)</span></div>
+      </div>
+
+      <div class="side-box">
+        <h3>Isolation &amp; Governance</h3>
+        <div class="metric-row"><span>PostgreSQL RLS Tables</span><span class="metric-val">25+ (9 SaaS / 6 FORCE)</span></div>
+        <div class="metric-row"><span>DB Runtime Role</span><span class="metric-val">medivora_app</span></div>
+        <div class="metric-row"><span>DB Migration Role</span><span class="metric-val">medivora_deployer</span></div>
+        <div class="metric-row"><span>Safety Entitlements</span><span class="metric-val">Fail-Open</span></div>
+        <div class="metric-row"><span>Commercial Quotas</span><span class="metric-val">SELECT FOR UPDATE</span></div>
+      </div>
+
+      <div class="side-box">
+        <h3>Layer Legend</h3>
+        <div class="legend-item"><span class="swatch" style="background:#0d9488"></span><span>Verified Local Runtime / Clinical Teal</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#2563eb"></span><span>Intelligence, Cache &amp; Auth Plane</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#8b5cf6"></span><span>Multi-Tenant SaaS &amp; Mock Billing</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#f59e0b"></span><span>Deferred Cloud / Synthetic Boundary</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <span>MediVora AI · Local Portfolio Release v1.8.0-ui.1 · Pre-deployment synthetic validation only</span>
+    <span>Interactive Controls: Filter architectural layers above to inspect boundaries</span>
+  </div>
+
+  <script>
+    function setLayer(target, btn) {
+      document.querySelectorAll('#uiControls button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const layers = ['edge', 'core', 'data', 'ops'];
+      layers.forEach(l => {
+        const el = document.getElementById('layer-' + l);
+        if (!el) return;
+        el.style.transition = 'opacity 0.25s ease';
+        el.style.opacity = (target === 'all' || target === l) ? '1' : '0.2';
+      });
+    }
+  </script>
+</body>
+</html>

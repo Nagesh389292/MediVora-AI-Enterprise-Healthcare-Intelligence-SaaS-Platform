@@ -58,6 +58,12 @@ MediVora AI unifies these workflows inside one **domain-modular monolith** with 
 
 ## System Architecture
 
+### 3D Layered System Architecture
+
+![MediVora AI 3D Layered System Architecture](docs/architecture/medivora_3d_architecture.png)
+
+> Interactive 3D HTML layer explorer: [docs/architecture/medivora_3d_architecture.html](docs/architecture/medivora_3d_architecture.html)
+
 ```mermaid
 flowchart TB
     User["Clinicians, Patients, Caregivers & SaaS Admins"] -->|HTTPS / Loopback HTTP :8080| Nginx["Frontend Container<br/>React 18 + TypeScript + Vite SPA<br/>nginx-unprivileged :8080 (SHA-384 SRI, CSP)"]

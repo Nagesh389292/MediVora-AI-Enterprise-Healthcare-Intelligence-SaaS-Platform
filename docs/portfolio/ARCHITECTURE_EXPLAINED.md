@@ -8,6 +8,10 @@ This document explains the architectural patterns, data boundaries, security con
 
 ## 1. Architectural Style & Runtime Topology
 
+![MediVora AI 3D Layered System Architecture](../architecture/medivora_3d_architecture.png)
+
+> Interactive 3D Layer Explorer: [medivora_3d_architecture.html](../architecture/medivora_3d_architecture.html)
+
 MediVora AI is intentionally architected as a **domain-modular monolith** rather than premature microservices. Clinical workflows, predictive inference, FHIR projections, and SaaS billing all share strong transactional consistency over a single authoritative PostgreSQL database while keeping domain boundaries clean inside `backend/app/`:
 
 - `api/v1/` — HTTP endpoints (`auth`, `patients`, `encounters`, `labs`, `vitals`, `sentinel`, `care_companion`, `predictive_intelligence`, `fhir`, `interoperability`, `security_privacy`, `saas/*`)
